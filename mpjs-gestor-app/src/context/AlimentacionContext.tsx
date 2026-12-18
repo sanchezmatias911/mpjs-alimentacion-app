@@ -3,23 +3,33 @@ import {
   deletePlato,
   getAlimentos,
   getHistorial,
+  getNutrientes,
   getPlatos,
   insertAlimento,
+  insertNutriente,
   insertPlato,
   insertRegistroComida,
   updateAlimento,
   updatePlato,
 } from '@/database/alimentacionRepository';
 import { initDatabase } from '@/database/db';
-import { AlimentoDB, PlatoDB, RegistroComidaDB } from '@/types/databaseTypes/alimentacion.types';
+import {
+  AlimentoDB,
+  AlimentoInput,
+  NutrienteDB,
+  PlatoDB,
+  RegistroComidaDB,
+} from '@/types/databaseTypes/alimentacion.types';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 interface AlimentacionContextType {
   alimentos: AlimentoDB[];
+  nutrientes: NutrienteDB[];
   platos: PlatoDB[];
   historial: RegistroComidaDB[];
-  agregarAlimento: (nombre: string) => Promise<void>;
-  editarAlimento: (id: number, nombre: string) => Promise<void>;
+  agregarNutriente: (nombre: string, unidad: string) => Promise<number>;
+  agregarAlimento: (alimento: AlimentoInput) => Promise<void>;
+  editarAlimento: (id: number, alimento: AlimentoInput) => Promise<void>;
   eliminarAlimento: (id: number) => Promise<void>;
   agregarPlato: (nombre: string, alimentosIds: number[]) => Promise<void>;
   editarPlato: (id: number, nombre: string, alimentosIds: number[]) => Promise<void>;
@@ -31,11 +41,13 @@ const AlimentacionContext = createContext<AlimentacionContextType | undefined>(u
 
 export function AlimentacionProvider({ children }: { children: React.ReactNode }) {
   const [alimentos, setAlimentos] = useState<AlimentoDB[]>([]);
+  const [nutrientes, setNutrientes] = useState<NutrienteDB[]>([]);
   const [platos, setPlatos] = useState<PlatoDB[]>([]);
   const [historial, setHistorial] = useState<RegistroComidaDB[]>([]);
 
   const recargarTodo = async () => {
     setAlimentos(await getAlimentos());
+    setNutrientes(await getNutrientes());
     setPlatos(await getPlatos());
     setHistorial(await getHistorial());
   };
@@ -48,14 +60,21 @@ export function AlimentacionProvider({ children }: { children: React.ReactNode }
     iniciar();
   }, []);
 
+  // --- NUTRIENTES ---
+  const agregarNutriente = async (nombre: string, unidad: string) => {
+    const id = await insertNutriente(nombre, unidad);
+    setNutrientes(await getNutrientes());
+    return id;
+  };
+
   // --- ALIMENTOS ---
-  const agregarAlimento = async (nombre: string) => {
-    await insertAlimento(nombre);
+  const agregarAlimento = async (alimento: AlimentoInput) => {
+    await insertAlimento(alimento);
     setAlimentos(await getAlimentos());
   };
 
-  const editarAlimento = async (id: number, nombre: string) => {
-    await updateAlimento(id, nombre);
+  const editarAlimento = async (id: number, alimento: AlimentoInput) => {
+    await updateAlimento(id, alimento);
     setAlimentos(await getAlimentos());
   };
 
@@ -91,8 +110,10 @@ export function AlimentacionProvider({ children }: { children: React.ReactNode }
     <AlimentacionContext.Provider
       value={{
         alimentos,
+        nutrientes,
         platos,
         historial,
+        agregarNutriente,
         agregarAlimento,
         editarAlimento,
         eliminarAlimento,

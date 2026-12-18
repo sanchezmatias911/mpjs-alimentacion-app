@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router';
-import  ComidasIcon  from '../../assets/ComidasIcon.svg'
-import  TareasIcon  from '../../assets/TareasIcon.svg'
-import  UsuarioIcon  from '../../assets/UsuarioIcon.svg'
+import ComidasIcon from '../../assets/ComidasIcon.svg';
+import UsuarioIcon from '../../assets/UsuarioIcon.svg';
 
 export default function TabsLayout() {
   return (
@@ -22,15 +21,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="tareas"
-        options={{
-          title: 'Tareas',
-          tabBarIcon: ({ color, size }) => (
-            <TareasIcon width={size} height={size} />
-          ),
-        }}
-      />
+    
       <Tabs.Screen
         name="alimentacion"
         options={{

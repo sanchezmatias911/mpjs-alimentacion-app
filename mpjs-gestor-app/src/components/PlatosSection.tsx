@@ -70,10 +70,41 @@ export const PlatosSection = () => {
         <Text style={styles.emptyText}>Aún no creaste platos.</Text>
       ) : (
         platos.map((plato) => {
-          const nombresAlimentos = plato.alimentosIds
-            .map((id) => alimentos.find((a) => a.id === id)?.nombre)
-            .filter(Boolean)
+          const alimentosDelPlato = plato.alimentosIds
+            .map((id) => alimentos.find((a) => a.id === id))
+            .filter((a) => a !== undefined);
+
+          const nombresAlimentos = alimentosDelPlato
+            .map((a) => a.nombre)
             .join(', ');
+
+          const totalCalorias = alimentosDelPlato.reduce(
+            (sum, a) => sum + (a.calorias ?? 0),
+            0
+          );
+
+          // Agrupar y sumar cada nutriente por su ID
+          const resumenNutrientes = new Map<
+            number,
+            { nombre: string; unidad: string; total: number }
+          >();
+
+          for (const alimento of alimentosDelPlato) {
+            for (const n of alimento.nutrientes ?? []) {
+              const actual = resumenNutrientes.get(n.nutrienteId);
+              if (actual) {
+                actual.total += n.cantidad;
+              } else {
+                resumenNutrientes.set(n.nutrienteId, {
+                  nombre: n.nombre ?? 'Nutriente',
+                  unidad: n.unidad ?? 'g',
+                  total: n.cantidad,
+                });
+              }
+            }
+          }
+
+          const listaNutrientes = Array.from(resumenNutrientes.values());
 
           return (
             <View key={plato.id} style={styles.card}>
@@ -82,6 +113,12 @@ export const PlatosSection = () => {
                 <Text style={styles.cardSubtitle}>
                   {nombresAlimentos || 'Sin alimentos asignados'}
                 </Text>
+                <Text style={styles.cardSubtitle}>🔥 Total: {totalCalorias} kcal</Text>
+                {listaNutrientes.map((n) => (
+                  <Text key={n.nombre} style={styles.cardSubtitle}>
+                    • {n.nombre}: {n.total} {n.unidad}
+                  </Text>
+                ))}
               </View>
               <View style={styles.cardActions}>
                 <TouchableOpacity

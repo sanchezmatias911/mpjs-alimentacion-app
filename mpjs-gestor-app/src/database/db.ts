@@ -16,7 +16,26 @@ export async function initDatabase() {
 
     CREATE TABLE IF NOT EXISTS alimentos (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      nombre TEXT NOT NULL
+      nombre TEXT NOT NULL,
+      cantidad TEXT NOT NULL DEFAULT '',
+      calorias INTEGER NOT NULL DEFAULT 0
+    );
+
+    -- Catálogo de nutrientes (ej: Proteína en g, Hierro en mg)
+    CREATE TABLE IF NOT EXISTS nutrientes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      nombre TEXT NOT NULL UNIQUE,
+      unidad TEXT NOT NULL DEFAULT 'g'
+    );
+
+    -- Relación: qué nutrientes aporta cada alimento y en qué cantidad
+    CREATE TABLE IF NOT EXISTS alimento_nutrientes (
+      alimento_id INTEGER NOT NULL,
+      nutriente_id INTEGER NOT NULL,
+      cantidad REAL NOT NULL DEFAULT 0,
+      PRIMARY KEY (alimento_id, nutriente_id),
+      FOREIGN KEY (alimento_id) REFERENCES alimentos(id) ON DELETE CASCADE,
+      FOREIGN KEY (nutriente_id) REFERENCES nutrientes(id) ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS platos (
