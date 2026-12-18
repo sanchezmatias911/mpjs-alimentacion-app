@@ -1,4 +1,7 @@
 import { Tabs } from 'expo-router';
+import  ComidasIcon  from '../../assets/ComidasIcon.svg'
+import  TareasIcon  from '../../assets/TareasIcon.svg'
+import  UsuarioIcon  from '../../assets/UsuarioIcon.svg'
 
 export default function TabsLayout() {
   return (
@@ -15,7 +18,7 @@ export default function TabsLayout() {
         options={{
           title: 'Inicio',
           tabBarIcon: ({ color, size }) => (
-            
+            <UsuarioIcon width={size} height={size} />
           ),
         }}
       />
@@ -24,7 +27,7 @@ export default function TabsLayout() {
         options={{
           title: 'Tareas',
           tabBarIcon: ({ color, size }) => (
-           
+            <TareasIcon width={size} height={size} />
           ),
         }}
       />
@@ -33,7 +36,7 @@ export default function TabsLayout() {
         options={{
           title: 'Alimentacion',
           tabBarIcon: ({ color, size }) => (
-           
+           <ComidasIcon width={size} height={size} />
           ),
         }}
       />
