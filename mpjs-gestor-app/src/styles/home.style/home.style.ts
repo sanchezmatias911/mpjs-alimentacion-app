@@ -1,12 +1,15 @@
 import { StyleSheet } from 'react-native';
 
+
 export const styles = StyleSheet.create({
+
   container: {
-    flex: 1,
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#f8fafc',
     padding: 20,
+    paddingBottom: 32,
   },
   greeting: {
     fontSize: 28,
@@ -18,6 +21,7 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     color: '#64748b',
     marginBottom: 24,
+    textAlign: 'center',
   },
   button: {
     backgroundColor: '#2563eb',
@@ -29,5 +33,58 @@ export const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 16,
     fontWeight: '600',
+  },
+
+  // --- Estilos de la sección Comer Plato ---
+  comerSection: {
+    width: '100%',
+    marginTop: 32,
+    paddingTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: '#e2e8f0',
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#0f172a',
+  },
+  sectionSubtitle: {
+    fontSize: 13,
+    color: '#64748b',
+    marginTop: 4,
+    marginBottom: 14,
+  },
+  card: {
+    backgroundColor: '#ffffff',
+    padding: 14,
+    borderRadius: 10,
+    marginBottom: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#0f172a',
+    flex: 1,
+  },
+  eatButton: {
+    backgroundColor: '#16a34a',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+  },
+  eatButtonText: {
+    color: '#ffffff',
+    fontWeight: '600',
+  },
+  emptyText: {
+    textAlign: 'center',
+    color: '#94a3b8',
+    marginTop: 12,
+    fontSize: 14,
   },
 });
