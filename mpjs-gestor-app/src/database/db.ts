@@ -1,9 +1,17 @@
 import * as SQLite from 'expo-sqlite';
 
-export const db = SQLite.openDatabaseSync('gestor.db');
+let dbInstance: SQLite.SQLiteDatabase | null = null;
 
-export function initDatabase() {
-  db.execSync(`
+export async function getDb(): Promise<SQLite.SQLiteDatabase> {
+  if (!dbInstance) {
+    dbInstance = await SQLite.openDatabaseAsync('gestor.db');
+  }
+  return dbInstance;
+}
+
+export async function initDatabase() {
+  const db = await getDb();
+  await db.execAsync(`
     PRAGMA foreign_keys = ON;
 
     CREATE TABLE IF NOT EXISTS alimentos (

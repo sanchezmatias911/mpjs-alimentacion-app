@@ -1,72 +1,86 @@
 import { AlimentoDB, PlatoDB, RegistroComidaDB } from '@/types/databaseTypes/alimentacion.types';
-import { db } from './db';
+import { getDb } from './db';
 
 
 // --- ALIMENTOS ---
-export function getAlimentos(): AlimentoDB[] {
-  return db.getAllSync<AlimentoDB>('SELECT * FROM alimentos ORDER BY nombre ASC');
+export async function getAlimentos(): Promise<AlimentoDB[]> {
+  const db = await getDb();
+  return db.getAllAsync<AlimentoDB>('SELECT * FROM alimentos ORDER BY nombre ASC');
 }
 
-export function insertAlimento(nombre: string): void {
-  db.runSync('INSERT INTO alimentos (nombre) VALUES (?)', [nombre]);
+export async function insertAlimento(nombre: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('INSERT INTO alimentos (nombre) VALUES (?)', [nombre]);
 }
 
-export function updateAlimento(id: number, nombre: string): void {
-  db.runSync('UPDATE alimentos SET nombre = ? WHERE id = ?', [nombre, id]);
+export async function updateAlimento(id: number, nombre: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE alimentos SET nombre = ? WHERE id = ?', [nombre, id]);
 }
 
-export function deleteAlimento(id: number): void {
-  db.runSync('DELETE FROM alimentos WHERE id = ?', [id]);
+export async function deleteAlimento(id: number): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM alimentos WHERE id = ?', [id]);
 }
 
 // --- PLATOS ---
-export function getPlatos(): PlatoDB[] {
-  const platos = db.getAllSync<{ id: number; nombre: string }>('SELECT * FROM platos ORDER BY nombre ASC');
-  return platos.map((p) => {
-    const rel = db.getAllSync<{ alimento_id: number }>(
+export async function getPlatos(): Promise<PlatoDB[]> {
+  const db = await getDb();
+  const platos = await db.getAllAsync<{ id: number; nombre: string }>(
+    'SELECT * FROM platos ORDER BY nombre ASC'
+  );
+  const result: PlatoDB[] = [];
+  for (const p of platos) {
+    const rel = await db.getAllAsync<{ alimento_id: number }>(
       'SELECT alimento_id FROM plato_alimentos WHERE plato_id = ?',
       [p.id]
     );
-    return { ...p, alimentosIds: rel.map((r) => r.alimento_id) };
-  });
+    result.push({ ...p, alimentosIds: rel.map((r) => r.alimento_id) });
+  }
+  return result;
 }
 
-export function insertPlato(nombre: string, alimentosIds: number[]): void {
-  const result = db.runSync('INSERT INTO platos (nombre) VALUES (?)', [nombre]);
+export async function insertPlato(nombre: string, alimentosIds: number[]): Promise<void> {
+  const db = await getDb();
+  const result = await db.runAsync('INSERT INTO platos (nombre) VALUES (?)', [nombre]);
   const platoId = result.lastInsertRowId;
   for (const alimentoId of alimentosIds) {
-    db.runSync(
+    await db.runAsync(
       'INSERT INTO plato_alimentos (plato_id, alimento_id) VALUES (?, ?)',
       [platoId, alimentoId]
     );
   }
 }
 
-export function updatePlato(id: number, nombre: string, alimentosIds: number[]): void {
-  db.runSync('UPDATE platos SET nombre = ? WHERE id = ?', [nombre, id]);
-  db.runSync('DELETE FROM plato_alimentos WHERE plato_id = ?', [id]);
+export async function updatePlato(id: number, nombre: string, alimentosIds: number[]): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE platos SET nombre = ? WHERE id = ?', [nombre, id]);
+  await db.runAsync('DELETE FROM plato_alimentos WHERE plato_id = ?', [id]);
   for (const alimentoId of alimentosIds) {
-    db.runSync(
+    await db.runAsync(
       'INSERT INTO plato_alimentos (plato_id, alimento_id) VALUES (?, ?)',
       [id, alimentoId]
     );
   }
 }
 
-export function deletePlato(id: number): void {
-  db.runSync('DELETE FROM platos WHERE id = ?', [id]);
+export async function deletePlato(id: number): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM platos WHERE id = ?', [id]);
 }
 
 // --- HISTORIAL ---
-export function getHistorial(): RegistroComidaDB[] {
-  return db.getAllSync<RegistroComidaDB>(
+export async function getHistorial(): Promise<RegistroComidaDB[]> {
+  const db = await getDb();
+  return db.getAllAsync<RegistroComidaDB>(
     'SELECT * FROM historial_comidas ORDER BY fecha_hora DESC'
   );
 }
 
-export function insertRegistroComida(platoId: number, platoNombre: string): void {
+export async function insertRegistroComida(platoId: number, platoNombre: string): Promise<void> {
+  const db = await getDb();
   const fechaHora = new Date().toISOString();
-  db.runSync(
+  await db.runAsync(
     'INSERT INTO historial_comidas (plato_id, plato_nombre, fecha_hora) VALUES (?, ?, ?)',
     [platoId, platoNombre, fechaHora]
   );
