@@ -1,17 +1,4 @@
-import {
-  deleteAlimento,
-  deletePlato,
-  getAlimentos,
-  getHistorial,
-  getNutrientes,
-  getPlatos,
-  insertAlimento,
-  insertNutriente,
-  insertPlato,
-  insertRegistroComida,
-  updateAlimento,
-  updatePlato,
-} from '@/database/alimentacionRepository';
+import { AlimentacionService } from '@/database/alimentacionService';
 import { initDatabase } from '@/database/db';
 import {
   AlimentoDB,
@@ -48,10 +35,10 @@ export function AlimentacionProvider({ children }: { children: React.ReactNode }
   const [historial, setHistorial] = useState<RegistroComidaDB[]>([]);
 
   const recargarTodo = async () => {
-    setAlimentos(await getAlimentos());
-    setNutrientes(await getNutrientes());
-    setPlatos(await getPlatos());
-    setHistorial(await getHistorial());
+    setAlimentos(await AlimentacionService.getAlimentos());
+    setNutrientes(await AlimentacionService.getNutrientes());
+    setPlatos(await AlimentacionService.getPlatos());
+    setHistorial(await AlimentacionService.getHistorial());
   };
 
   useEffect(() => {
@@ -63,49 +50,49 @@ export function AlimentacionProvider({ children }: { children: React.ReactNode }
   }, []);
 
   // --- NUTRIENTES ---
-const agregarNutriente = async (nombre: string, tipo: TipoNutriente) => {
-  const id = await insertNutriente(nombre, tipo);
-  setNutrientes(await getNutrientes());
-  return id;
-};
+  const agregarNutriente = async (nombre: string, tipo: TipoNutriente) => {
+    const id = await AlimentacionService.crearNutriente(nombre, tipo);
+    setNutrientes(await AlimentacionService.getNutrientes());
+    return id;
+  };
 
   // --- ALIMENTOS ---
   const agregarAlimento = async (alimento: AlimentoInput) => {
-    await insertAlimento(alimento);
-    setAlimentos(await getAlimentos());
+    await AlimentacionService.crearAlimento(alimento);
+    setAlimentos(await AlimentacionService.getAlimentos());
   };
 
   const editarAlimento = async (id: number, alimento: AlimentoInput) => {
-    await updateAlimento(id, alimento);
-    setAlimentos(await getAlimentos());
+    await AlimentacionService.actualizarAlimento(id, alimento);
+    setAlimentos(await AlimentacionService.getAlimentos());
   };
 
   const eliminarAlimento = async (id: number) => {
-    await deleteAlimento(id);
-    setAlimentos(await getAlimentos());
-    setPlatos(await getPlatos());
+    await AlimentacionService.eliminarAlimento(id);
+    setAlimentos(await AlimentacionService.getAlimentos());
+    setPlatos(await AlimentacionService.getPlatos());
   };
 
- // --- PLATOS ---
+  // --- PLATOS ---
   const agregarPlato = async (nombre: string, alimentos: PlatoAlimentoInput[]) => {
-    await insertPlato(nombre, alimentos);
-    setPlatos(await getPlatos());
+    await AlimentacionService.crearPlato(nombre, alimentos);
+    setPlatos(await AlimentacionService.getPlatos());
   };
 
   const editarPlato = async (id: number, nombre: string, alimentos: PlatoAlimentoInput[]) => {
-    await updatePlato(id, nombre, alimentos);
-    setPlatos(await getPlatos());
+    await AlimentacionService.actualizarPlato(id, nombre, alimentos);
+    setPlatos(await AlimentacionService.getPlatos());
   };
 
   const eliminarPlato = async (id: number) => {
-    await deletePlato(id);
-    setPlatos(await getPlatos());
+    await AlimentacionService.eliminarPlato(id);
+    setPlatos(await AlimentacionService.getPlatos());
   };
 
   // --- HISTORIAL ---
   const registrarComida = async (plato: PlatoDB) => {
-    await insertRegistroComida(plato.id, plato.nombre);
-    setHistorial(await getHistorial());
+    await AlimentacionService.registrarComida(plato.id, plato.nombre);
+    setHistorial(await AlimentacionService.getHistorial());
   };
 
   return (
