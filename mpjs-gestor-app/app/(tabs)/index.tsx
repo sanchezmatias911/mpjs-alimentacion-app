@@ -7,27 +7,36 @@ import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 export default function HomeScreen() {
   const router = useRouter();
   const { platos, alimentos, historial } = useAlimentacion();
-  const [ahora, setAhora] = useState(new Date());
+
+ 
+  const [ahora, setAhora] = useState<Date | null>(null);
 
   useEffect(() => {
+    setAhora(new Date());
     const timer = setInterval(() => setAhora(new Date()), 60000);
     return () => clearInterval(timer);
   }, []);
 
-  const fechaTexto = ahora.toLocaleDateString('es-AR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-  });
+  const fechaTexto = ahora
+    ? ahora.toLocaleDateString('es-AR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+      })
+    : '';
 
-  const horaTexto = ahora.toLocaleTimeString('es-AR', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  const horaTexto = ahora
+    ? ahora.toLocaleTimeString('es-AR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
 
-  // Filtrar comidas de hoy
-  const hoyISO = ahora.toISOString().slice(0, 10);
-  const comidasHoy = historial.filter((reg) => reg.fecha_hora.slice(0, 10) === hoyISO);
+  
+  const hoyISO = ahora ? ahora.toISOString().slice(0, 10) : '';
+  const comidasHoy = hoyISO
+    ? historial.filter((reg) => reg.fecha_hora.slice(0, 10) === hoyISO)
+    : [];
 
   // Calcular calorías de un plato
   const calcularCaloriasPlato = (platoId: number | null) => {
@@ -48,9 +57,12 @@ export default function HomeScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.greeting}>¡Hola Matias!</Text>
-      <Text style={styles.subtitle}>
-        Hoy es {fechaTexto} • {horaTexto}
-      </Text>
+
+      {ahora && (
+        <Text style={styles.subtitle}>
+          Hoy es {fechaTexto} • {horaTexto}
+        </Text>
+      )}
 
       {/* Resumen de calorías de hoy */}
       <View style={styles.card}>
@@ -62,7 +74,7 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      {/* Botón que abre la nueva tab de Comer Platos */}
+     
       <View style={styles.comerSection}>
         <Text style={styles.sectionTitle}>🍽️ Comer plato</Text>
         <Text style={styles.sectionSubtitle}>

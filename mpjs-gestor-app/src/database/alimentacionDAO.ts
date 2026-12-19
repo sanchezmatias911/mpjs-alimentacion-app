@@ -1,8 +1,8 @@
 import {
-    AlimentoNutriente,
-    NutrienteDB,
-    RegistroComidaDB,
-    TipoNutriente,
+  AlimentoNutriente,
+  NutrienteDB,
+  RegistroComidaDB,
+  TipoNutriente,
 } from '@/types/databaseTypes/alimentacion.types';
 import { getDb } from './db';
 
@@ -161,4 +161,26 @@ export const AlimentacionDAO = {
       [platoId, platoNombre, fechaHora]
     );
   },
+
+  // Dentro de AlimentacionDAO:
+async findHistorialByFecha(fechaISO: string): Promise<RegistroComidaDB[]> {
+  const db = await getDb();
+  // fechaISO tiene formato 'YYYY-MM-DD', ej: '2026-12-19'
+  return db.getAllAsync<RegistroComidaDB>(
+    `SELECT * FROM historial_comidas 
+     WHERE substr(fecha_hora, 1, 10) = ? 
+     ORDER BY fecha_hora DESC`,
+    [fechaISO]
+  );
+},
+
+async findFechasConRegistros(): Promise<string[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<{ fecha: string }>(
+    `SELECT DISTINCT substr(fecha_hora, 1, 10) AS fecha 
+     FROM historial_comidas 
+     ORDER BY fecha DESC`
+  );
+  return rows.map((r) => r.fecha);
+},
 };

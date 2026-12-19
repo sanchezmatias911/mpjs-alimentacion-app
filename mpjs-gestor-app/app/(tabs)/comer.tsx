@@ -1,9 +1,11 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/home.style/home.style';
 import { PlatoDB } from '@/types/databaseTypes/alimentacion.types';
+import { useRouter } from 'expo-router';
 import { Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 export default function ComerScreen() {
+  const router = useRouter();
   const { platos, alimentos, registrarComida } = useAlimentacion();
 
   const calcularCalorias = (plato: PlatoDB) =>
@@ -12,9 +14,19 @@ export default function ComerScreen() {
       return sum + (alimento?.calorias ?? 0) * item.cantidad;
     }, 0);
 
-  const handleComer = (plato: PlatoDB) => {
-    registrarComida(plato);
-    Alert.alert('¡Registrado!', `Se agregó "${plato.nombre}" al historial de hoy.`);
+  const handleComer = async (plato: PlatoDB) => {
+    await registrarComida(plato);
+
+    Alert.alert(
+      '¡Buen provecho! 🍽️',
+      `Se registró "${plato.nombre}" en tu historial de hoy.`,
+      [
+        {
+          text: 'OK',
+          onPress: () => router.replace('/(tabs)'),
+        },
+      ]
+    );
   };
 
   return (

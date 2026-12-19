@@ -113,4 +113,12 @@ export const AlimentacionService = {
     const fechaHora = new Date().toISOString();
     await AlimentacionDAO.insertRegistroComida(platoId, platoNombre, fechaHora);
   },
+
+  async getHistorialPorFecha(fechaISO: string): Promise<RegistroComidaDB[]> {
+    return AlimentacionDAO.findHistorialByFecha(fechaISO);
+  },
+
+  async getFechasConRegistros(): Promise<string[]> {
+    return AlimentacionDAO.findFechasConRegistros();
+  },
 };
