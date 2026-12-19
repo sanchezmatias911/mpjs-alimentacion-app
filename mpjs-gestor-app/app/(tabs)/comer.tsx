@@ -1,5 +1,6 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/home.style/home.style';
+import { colors } from '@/theme/colors';
 import { PlatoDB } from '@/types/databaseTypes/alimentacion.types';
 import { calcularCaloriasPlato, formatearKcal } from '@/utils/nutricion';
 import { useRouter } from 'expo-router';
@@ -37,18 +38,24 @@ export default function ComerScreen() {
 
   if (cargando) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color="#2563eb" />
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.sectionTitle}>🍽️ Comer plato</Text>
-      <Text style={styles.sectionSubtitle}>
-        Selecciona un plato para registrar fecha y hora en tu historial.
-      </Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.header}>
+        <Text style={styles.greeting}>Comer plato</Text>
+        <Text style={[styles.subtitle, { textTransform: 'none' }]}>
+          Selecciona un plato para registrarlo en tu historial de hoy.
+        </Text>
+      </View>
 
       {error && (
         <View style={styles.errorCard}>
@@ -57,9 +64,11 @@ export default function ComerScreen() {
       )}
 
       {platos.length === 0 ? (
-        <Text style={styles.emptyText}>
-          Todavía no hay platos creados. Ve a Alimentación para armar uno.
-        </Text>
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyText}>
+            Todavía no hay platos creados. Ve a Alimentación para armar uno.
+          </Text>
+        </View>
       ) : (
         platos.map((plato) => {
           const kcal = calcularCaloriasPlato(plato, alimentosMap);
@@ -68,17 +77,18 @@ export default function ComerScreen() {
             <View key={plato.id} style={styles.card}>
               <View style={{ flex: 1, marginRight: 12 }}>
                 <Text style={styles.cardTitle}>{plato.nombre}</Text>
-                <Text style={[styles.sectionSubtitle, { marginBottom: 0 }]}>
-                  🔥 {formatearKcal(kcal)} kcal
-                </Text>
+                <View style={styles.calorieBadge}>
+                  <Text style={styles.calorieBadgeText}>🔥 {formatearKcal(kcal)} kcal</Text>
+                </View>
               </View>
               <TouchableOpacity
                 style={[styles.eatButton, ocupado && { opacity: 0.6 }]}
                 disabled={registrandoId !== null}
+                activeOpacity={0.8}
                 onPress={() => handleComer(plato)}
               >
                 <Text style={styles.eatButtonText}>
-                  {ocupado ? 'Guardando...' : 'Comer ahora'}
+                  {ocupado ? 'Guardando...' : 'Comer'}
                 </Text>
               </TouchableOpacity>
             </View>

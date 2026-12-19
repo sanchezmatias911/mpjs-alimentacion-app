@@ -1,6 +1,7 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { HistorialService } from '@/database/service';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { colors } from '@/theme/colors';
 import { RegistroComidaDB } from '@/types/databaseTypes/alimentacion.types';
 import { formatFechaCorta, formatHora, toLocalDateKey } from '@/utils/fecha';
 import { calcularCaloriasRegistro, formatearKcal } from '@/utils/nutricion';
@@ -29,12 +30,12 @@ export default function HistorialScreen() {
         if (!activo) return;
         const marks: MarkedDatesMap = {};
         for (const f of fechas) {
-          marks[f] = { marked: true, dotColor: '#2563eb' };
+          marks[f] = { marked: true, dotColor: colors.primary };
         }
         marks[fechaSeleccionada] = {
           ...marks[fechaSeleccionada],
           selected: true,
-          selectedColor: '#2563eb',
+          selectedColor: colors.primary,
         };
         setFechasMarcadas(marks);
         setErrorCarga(null);
@@ -86,14 +87,31 @@ export default function HistorialScreen() {
       contentContainerStyle={styles.content}
       ListHeaderComponent={
         <View style={{ gap: 12, marginBottom: 12 }}>
-          <Calendar
-            current={fechaSeleccionada}
-            onDayPress={(day) => setFechaSeleccionada(day.dateString)}
-            markedDates={fechasMarcadas}
-          />
+          <View style={styles.calendarCard}>
+            <Calendar
+              current={fechaSeleccionada}
+              onDayPress={(day) => setFechaSeleccionada(day.dateString)}
+              markedDates={fechasMarcadas}
+              theme={{
+                backgroundColor: colors.surface,
+                calendarBackground: colors.surface,
+                textSectionTitleColor: colors.textMuted,
+                selectedDayBackgroundColor: colors.primary,
+                selectedDayTextColor: colors.textInverse,
+                todayTextColor: colors.calories,
+                dayTextColor: colors.textPrimary,
+                textDisabledColor: colors.borderStrong,
+                dotColor: colors.primary,
+                selectedDotColor: colors.textInverse,
+                arrowColor: colors.primary,
+                monthTextColor: colors.textPrimary,
+                textMonthFontWeight: '700',
+              }}
+            />
+          </View>
           {errorCarga && (
-            <View style={[styles.card, { borderColor: '#fecaca', backgroundColor: '#fef2f2' }]}>
-              <Text style={{ color: '#b91c1c', fontSize: 13 }}>{errorCarga}</Text>
+            <View style={styles.errorCard}>
+              <Text style={styles.errorText}>{errorCarga}</Text>
             </View>
           )}
           <View style={styles.card}>
@@ -101,10 +119,11 @@ export default function HistorialScreen() {
               <Text style={styles.cardTitle}>
                 Resumen del {formatFechaCorta(fechaSeleccionada)}
               </Text>
-              <Text style={styles.cardSubtitle}>
-                🔥 Total del día: {formatearKcal(totalCaloriasDia)} kcal ({registrosDia.length}{' '}
-                comidas)
-              </Text>
+              <View style={styles.calorieBadge}>
+                <Text style={styles.calorieBadgeText}>
+                  🔥 {formatearKcal(totalCaloriasDia)} kcal • {registrosDia.length} comidas
+                </Text>
+              </View>
             </View>
           </View>
         </View>

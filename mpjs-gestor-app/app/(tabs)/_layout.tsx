@@ -1,3 +1,4 @@
+import { colors } from '@/theme/colors';
 import { Tabs } from 'expo-router';
 import ComerIcon from '../../assets/ComerIcon.svg';
 import ComidasIcon from '../../assets/ComidasIcon.svg';
@@ -7,10 +8,23 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#2563eb',
-        tabBarInactiveTintColor: '#64748b',
-        headerStyle: { backgroundColor: '#ffffff' },
-        headerTitleStyle: { fontWeight: 'bold' },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          height: 62,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: {
+          fontSize: 12,
+          fontWeight: '600',
+        },
+        headerStyle: { backgroundColor: colors.surface },
+        headerTitleStyle: { fontWeight: '700', color: colors.textPrimary, fontSize: 18 },
+        headerShadowVisible: false,
       }}
     >
       <Tabs.Screen
@@ -40,7 +54,6 @@ export default function TabsLayout() {
           ),
         }}
       />
-      
     </Tabs>
   );
 }

@@ -1,6 +1,7 @@
 import AlimentoItem from '@/components/AlimentoItem';
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { colors } from '@/theme/colors';
 import { AlimentoDB } from '@/types/databaseTypes/alimentacion.types';
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
@@ -24,7 +25,7 @@ export default function AlimentosScreen() {
   if (cargando) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }

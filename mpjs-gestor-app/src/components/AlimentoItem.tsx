@@ -21,7 +21,9 @@ export const AlimentoItem = ({ item, onEditar, onEliminar }: AlimentoItemProps) 
     <View style={styles.card}>
       <View style={{ flex: 1, marginRight: 12 }}>
         <Text style={styles.cardTitle}>{item.nombre}</Text>
-        <Text style={styles.cardSubtitle}>🔥 {formatearKcal(item.calorias)} kcal</Text>
+        <View style={styles.calorieBadge}>
+          <Text style={styles.calorieBadgeText}>🔥 {formatearKcal(item.calorias)} kcal</Text>
+        </View>
       </View>
 
       <View style={styles.cardActions}>

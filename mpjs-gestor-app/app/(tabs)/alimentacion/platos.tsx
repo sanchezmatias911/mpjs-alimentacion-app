@@ -1,5 +1,6 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { colors } from '@/theme/colors';
 import { PlatoDB } from '@/types/databaseTypes/alimentacion.types';
 import { formatearKcal, obtenerResumenPlato } from '@/utils/nutricion';
 import { useRouter } from 'expo-router';
@@ -47,7 +48,11 @@ export default function PlatosScreen() {
           <Text style={styles.cardSubtitle}>
             {textoAlimentos || 'Sin alimentos asignados'}
           </Text>
-          <Text style={styles.cardSubtitle}>🔥 Total: {formatearKcal(totalCalorias)} kcal</Text>
+          <View style={styles.calorieBadge}>
+            <Text style={styles.calorieBadgeText}>
+              🔥 {formatearKcal(totalCalorias)} kcal
+            </Text>
+          </View>
           {macros.length > 0 && (
             <Text style={styles.cardSubtitle}>
               Macros: {macros.map((n) => `${n.nombre} ${n.total.toFixed(1)}g`).join(', ')}
@@ -74,7 +79,7 @@ export default function PlatosScreen() {
   if (cargando) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color="#2563eb" />
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }

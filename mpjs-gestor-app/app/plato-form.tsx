@@ -1,5 +1,6 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { colors } from '@/theme/colors';
 import { PlatoAlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { parseNumeroDecimal } from '@/utils/fecha';
 import { formatearKcal } from '@/utils/nutricion';
@@ -111,6 +112,7 @@ export default function PlatoFormScreen() {
         <TextInput
           style={styles.input}
           placeholder="Nombre del plato..."
+          placeholderTextColor={colors.textMuted}
           value={nombrePlato}
           onChangeText={setNombrePlato}
         />
@@ -161,6 +163,7 @@ export default function PlatoFormScreen() {
                     style={[styles.input, { flex: 0, width: 80, textAlign: 'center' }]}
                     keyboardType="decimal-pad"
                     placeholder="Cant."
+                    placeholderTextColor={colors.textMuted}
                     value={texto}
                     onChangeText={(valor) => cambiarCantidad(alimentoId, valor)}
                   />
@@ -190,11 +193,11 @@ export default function PlatoFormScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: '#64748b', paddingVertical: 12 }]}
+            style={[styles.secondaryBtn, { paddingVertical: 12 }]}
             disabled={guardando}
             onPress={() => router.back()}
           >
-            <Text style={styles.primaryBtnText}>Cancelar</Text>
+            <Text style={styles.secondaryBtnText}>Cancelar</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

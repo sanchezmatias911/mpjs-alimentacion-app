@@ -1,5 +1,6 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { colors } from '@/theme/colors';
 import {
   AlimentoDB,
   AlimentoInput,
@@ -128,6 +129,7 @@ export const AlimentoForm = ({
       <TextInput
         style={styles.input}
         placeholder="Nombre del alimento (ej: Banana)"
+        placeholderTextColor={colors.textMuted}
         value={nombre}
         onChangeText={setNombre}
       />
@@ -135,20 +137,13 @@ export const AlimentoForm = ({
       <TextInput
         style={styles.input}
         placeholder="Calorías (ej: 89)"
+        placeholderTextColor={colors.textMuted}
         keyboardType="decimal-pad"
         value={calorias}
         onChangeText={setCalorias}
       />
 
-      <View
-        style={{
-          gap: 8,
-          padding: 10,
-          borderWidth: 1,
-          borderColor: '#cbd5e1',
-          borderRadius: 10,
-        }}
-      >
+      <View style={styles.formSectionCard}>
         <Text style={styles.subLabel}>Agregar Macro / Micronutriente</Text>
 
         {/* Selector Macro / Micro */}
@@ -175,12 +170,14 @@ export const AlimentoForm = ({
           <TextInput
             style={[styles.input, { flex: 2 }]}
             placeholder={tipo === 'macro' ? 'Ej: Proteína' : 'Ej: Potasio'}
+            placeholderTextColor={colors.textMuted}
             value={nutrienteNombre}
             onChangeText={setNutrienteNombre}
           />
           <TextInput
             style={[styles.input, { flex: 1 }]}
             placeholder="Gramos"
+            placeholderTextColor={colors.textMuted}
             keyboardType="decimal-pad"
             value={nutrienteGramos}
             onChangeText={setNutrienteGramos}
@@ -266,14 +263,14 @@ export const AlimentoForm = ({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.primaryBtn, { backgroundColor: '#64748b', paddingVertical: 12 }]}
+          style={[styles.secondaryBtn, { paddingVertical: 12 }]}
           disabled={guardando}
           onPress={() => {
             limpiarCampos();
             onCancelarEdicion();
           }}
         >
-          <Text style={styles.primaryBtnText}>Cancelar</Text>
+          <Text style={styles.secondaryBtnText}>Cancelar</Text>
         </TouchableOpacity>
       </View>
     </View>
