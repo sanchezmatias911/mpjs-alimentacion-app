@@ -1,13 +1,10 @@
-import { useAlimentacion } from '@/context/AlimentacionContext';
+import { usePlatoForm } from '@/hooks';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
 import { colors } from '@/theme/colors';
-import { PlatoAlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { parseNumeroDecimal } from '@/utils/fecha';
 import { formatearKcal } from '@/utils/nutricion';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -18,87 +15,8 @@ import {
 } from 'react-native';
 
 export default function PlatoFormScreen() {
-  const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { alimentos, alimentosMap, platosMap, agregarPlato, editarPlato } = useAlimentacion();
-
-  const platoAEditar = id ? platosMap.get(Number(id)) ?? null : null;
-
-  const [nombrePlato, setNombrePlato] = useState('');
-  const [seleccionIds, setSeleccionIds] = useState<number[]>([]);
-  const [cantidadesTexto, setCantidadesTexto] = useState<Record<number, string>>({});
-  const [guardando, setGuardando] = useState(false);
-
-  useEffect(() => {
-    if (platoAEditar) {
-      setNombrePlato(platoAEditar.nombre);
-      setSeleccionIds(platoAEditar.alimentos.map((item) => item.alimentoId));
-      const mapaCantidades: Record<number, string> = {};
-      for (const item of platoAEditar.alimentos) {
-        mapaCantidades[item.alimentoId] = item.cantidad.toString();
-      }
-      setCantidadesTexto(mapaCantidades);
-    }
-  }, [platoAEditar]);
-
-  const toggleAlimentoEnPlato = (alimentoId: number) => {
-    const yaSeleccionado = seleccionIds.includes(alimentoId);
-    if (yaSeleccionado) {
-      setSeleccionIds((prev) => prev.filter((itemId) => itemId !== alimentoId));
-      setCantidadesTexto((cantPrev) => {
-        const copia = { ...cantPrev };
-        delete copia[alimentoId];
-        return copia;
-      });
-    } else {
-      setSeleccionIds((prev) => (prev.includes(alimentoId) ? prev : [...prev, alimentoId]));
-      setCantidadesTexto((cantPrev) => ({
-        ...cantPrev,
-        [alimentoId]: cantPrev[alimentoId] ?? '1',
-      }));
-    }
-  };
-
-  const cambiarCantidad = (alimentoId: number, texto: string) => {
-    setCantidadesTexto((prev) => ({ ...prev, [alimentoId]: texto }));
-  };
-
-  const handleGuardar = async () => {
-    if (guardando) return;
-    if (!nombrePlato.trim()) {
-      Alert.alert('Falta el nombre', 'Ingresa el nombre del plato.');
-      return;
-    }
-
-    const items: PlatoAlimentoInput[] = [];
-    for (const alimentoId of seleccionIds) {
-      const texto = cantidadesTexto[alimentoId] ?? '';
-      const cantidad = parseNumeroDecimal(texto);
-      if (Number.isNaN(cantidad) || cantidad <= 0) {
-        const nombreAlimento = alimentosMap.get(alimentoId)?.nombre ?? 'seleccionado';
-        Alert.alert(
-          'Cantidad inválida',
-          `Ingresa una cantidad mayor a 0 para "${nombreAlimento}".`
-        );
-        return;
-      }
-      items.push({ alimentoId, cantidad });
-    }
-
-    try {
-      setGuardando(true);
-      if (platoAEditar) {
-        await editarPlato(platoAEditar.id, nombrePlato.trim(), items);
-      } else {
-        await agregarPlato(nombrePlato.trim(), items);
-      }
-      router.back();
-    } catch {
-      Alert.alert('Error', 'No se pudo guardar el plato. Intenta nuevamente.');
-    } finally {
-      setGuardando(false);
-    }
-  };
+  const form = usePlatoForm(id);
 
   return (
     <KeyboardAvoidingView
@@ -113,24 +31,24 @@ export default function PlatoFormScreen() {
           style={styles.input}
           placeholder="Nombre del plato..."
           placeholderTextColor={colors.textMuted}
-          value={nombrePlato}
-          onChangeText={setNombrePlato}
+          value={form.nombrePlato}
+          onChangeText={form.setNombrePlato}
         />
 
         <Text style={styles.subLabel}>Selecciona los alimentos del plato:</Text>
         <View style={styles.chipsContainer}>
-          {alimentos.length === 0 ? (
+          {form.alimentos.length === 0 ? (
             <Text style={styles.emptyText}>
               Primero agrega alimentos en la sección Alimentos.
             </Text>
           ) : (
-            alimentos.map((a) => {
-              const selected = seleccionIds.includes(a.id);
+            form.alimentos.map((a) => {
+              const selected = form.seleccionIds.includes(a.id);
               return (
                 <TouchableOpacity
                   key={a.id}
                   style={[styles.chip, selected && styles.chipSelected]}
-                  onPress={() => toggleAlimentoEnPlato(a.id)}
+                  onPress={() => form.toggleAlimento(a.id)}
                 >
                   <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
                     {a.nombre} ({formatearKcal(a.calorias)} kcal)
@@ -141,15 +59,16 @@ export default function PlatoFormScreen() {
           )}
         </View>
 
-        {seleccionIds.length > 0 && (
-          <View style={{ gap: 8 }}>
+        {form.seleccionIds.length > 0 && (
+          <View style={styles.formSectionCard}>
             <Text style={styles.subLabel}>Cantidades:</Text>
-            {seleccionIds.map((alimentoId) => {
-              const info = alimentosMap.get(alimentoId);
+            {form.seleccionIds.map((alimentoId) => {
+              const info = form.alimentosMap.get(alimentoId);
               if (!info) return null;
-              const texto = cantidadesTexto[alimentoId] ?? '1';
+              const texto = form.cantidadesTexto[alimentoId] ?? '1';
               const parsed = parseNumeroDecimal(texto);
-              const kcalParcial = Number.isNaN(parsed) || parsed < 0 ? 0 : info.calorias * parsed;
+              const kcalParcial =
+                Number.isNaN(parsed) || parsed < 0 ? 0 : info.calorias * parsed;
 
               return (
                 <View
@@ -165,7 +84,7 @@ export default function PlatoFormScreen() {
                     placeholder="Cant."
                     placeholderTextColor={colors.textMuted}
                     value={texto}
-                    onChangeText={(valor) => cambiarCantidad(alimentoId, valor)}
+                    onChangeText={(valor) => form.cambiarCantidad(alimentoId, valor)}
                   />
                 </View>
               );
@@ -178,15 +97,15 @@ export default function PlatoFormScreen() {
             style={[
               styles.primaryBtn,
               { flex: 1, paddingVertical: 12, alignItems: 'center' },
-              guardando && { opacity: 0.6 },
+              form.guardando && { opacity: 0.6 },
             ]}
-            disabled={guardando}
-            onPress={handleGuardar}
+            disabled={form.guardando}
+            onPress={form.guardar}
           >
             <Text style={styles.primaryBtnText}>
-              {guardando
+              {form.guardando
                 ? 'Guardando...'
-                : platoAEditar
+                : form.platoAEditar
                   ? 'Guardar cambios'
                   : 'Crear plato'}
             </Text>
@@ -194,8 +113,8 @@ export default function PlatoFormScreen() {
 
           <TouchableOpacity
             style={[styles.secondaryBtn, { paddingVertical: 12 }]}
-            disabled={guardando}
-            onPress={() => router.back()}
+            disabled={form.guardando}
+            onPress={form.cancelar}
           >
             <Text style={styles.secondaryBtnText}>Cancelar</Text>
           </TouchableOpacity>

@@ -1,48 +1,14 @@
-import { useAlimentacion } from '@/context/AlimentacionContext';
+import { ComerPlatoCard, ErrorBanner, LoadingView } from '@/components';
+import { useComerPlato } from '@/hooks';
 import { styles } from '@/styles/home.style/home.style';
-import { colors } from '@/theme/colors';
-import { PlatoDB } from '@/types/databaseTypes/alimentacion.types';
-import { calcularCaloriasPlato, formatearKcal } from '@/utils/nutricion';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { calcularCaloriasPlato } from '@/utils/nutricion';
+import { ScrollView, Text, View } from 'react-native';
 
 export default function ComerScreen() {
-  const router = useRouter();
-  const { platos, alimentosMap, registrarComida, cargando, error } = useAlimentacion();
-  const [registrandoId, setRegistrandoId] = useState<number | null>(null);
+  const { platos, alimentosMap, registrandoId, cargando, error, comerPlato } =
+    useComerPlato();
 
-  const handleComer = async (plato: PlatoDB) => {
-    if (registrandoId !== null) return;
-    try {
-      setRegistrandoId(plato.id);
-      await registrarComida(plato);
-      Alert.alert(
-        '¡Buen provecho! 🍽️',
-        `Se registró "${plato.nombre}" en tu historial de hoy.`,
-        [{ text: 'OK', onPress: () => router.replace('/(tabs)') }]
-      );
-    } catch {
-      Alert.alert('Error', 'No se pudo registrar la comida. Intenta nuevamente.');
-    } finally {
-      setRegistrandoId(null);
-    }
-  };
-
-  if (cargando) {
-    return (
-      <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  if (cargando) return <LoadingView />;
 
   return (
     <ScrollView
@@ -57,11 +23,7 @@ export default function ComerScreen() {
         </Text>
       </View>
 
-      {error && (
-        <View style={styles.errorCard}>
-          <Text style={styles.errorText}>{error}</Text>
-        </View>
-      )}
+      {error && <ErrorBanner message={error} />}
 
       {platos.length === 0 ? (
         <View style={styles.emptyCard}>
@@ -70,30 +32,16 @@ export default function ComerScreen() {
           </Text>
         </View>
       ) : (
-        platos.map((plato) => {
-          const kcal = calcularCaloriasPlato(plato, alimentosMap);
-          const ocupado = registrandoId === plato.id;
-          return (
-            <View key={plato.id} style={styles.card}>
-              <View style={{ flex: 1, marginRight: 12 }}>
-                <Text style={styles.cardTitle}>{plato.nombre}</Text>
-                <View style={styles.calorieBadge}>
-                  <Text style={styles.calorieBadgeText}>🔥 {formatearKcal(kcal)} kcal</Text>
-                </View>
-              </View>
-              <TouchableOpacity
-                style={[styles.eatButton, ocupado && { opacity: 0.6 }]}
-                disabled={registrandoId !== null}
-                activeOpacity={0.8}
-                onPress={() => handleComer(plato)}
-              >
-                <Text style={styles.eatButtonText}>
-                  {ocupado ? 'Guardando...' : 'Comer'}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          );
-        })
+        platos.map((plato) => (
+          <ComerPlatoCard
+            key={plato.id}
+            plato={plato}
+            calorias={calcularCaloriasPlato(plato, alimentosMap)}
+            ocupado={registrandoId === plato.id}
+            deshabilitado={registrandoId !== null}
+            onComer={comerPlato}
+          />
+        ))
       )}
     </ScrollView>
   );

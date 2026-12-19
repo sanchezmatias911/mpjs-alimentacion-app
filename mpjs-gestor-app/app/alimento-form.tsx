@@ -1,4 +1,4 @@
-import AlimentoForm from '@/components/AlimentoForm';
+import { AlimentoForm } from '@/components';
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { AlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { useLocalSearchParams, useRouter } from 'expo-router';

@@ -1,10 +1,9 @@
-import AlimentoItem from '@/components/AlimentoItem';
+import { AlimentoItem, LoadingView } from '@/components';
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
-import { colors } from '@/theme/colors';
 import { AlimentoDB } from '@/types/databaseTypes/alimentacion.types';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
 
 export default function AlimentosScreen() {
   const router = useRouter();
@@ -22,13 +21,7 @@ export default function AlimentosScreen() {
     }
   };
 
-  if (cargando) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={colors.primary} />
-      </View>
-    );
-  }
+  if (cargando) return <LoadingView />;
 
   return (
     <FlatList
@@ -51,11 +44,7 @@ export default function AlimentosScreen() {
         </View>
       }
       renderItem={({ item }) => (
-        <AlimentoItem
-          item={item}
-          onEditar={irAEditar}
-          onEliminar={handleEliminar}
-        />
+        <AlimentoItem item={item} onEditar={irAEditar} onEliminar={handleEliminar} />
       )}
     />
   );
