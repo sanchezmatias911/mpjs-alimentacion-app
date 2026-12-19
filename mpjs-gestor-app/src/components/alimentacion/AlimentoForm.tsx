@@ -1,6 +1,5 @@
 import { useAlimentoForm } from '@/hooks';
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
-import { colors } from '@/theme/colors';
+import { alimentacionStyles, placeholderColor } from '@/styles';
 import { AlimentoDB, AlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { NutrientesEditor } from './NutrientesEditor';
@@ -21,19 +20,19 @@ export const AlimentoForm = ({
   const form = useAlimentoForm({ alimentoAEditar, onGuardar, guardando });
 
   return (
-    <View style={{ gap: 10, marginBottom: 18 }}>
+    <View style={alimentacionStyles.alimentoFormContainer}>
       <TextInput
-        style={styles.input}
+        style={alimentacionStyles.input}
         placeholder="Nombre del alimento (ej: Banana)"
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={placeholderColor}
         value={form.nombre}
         onChangeText={form.setNombre}
       />
 
       <TextInput
-        style={styles.input}
+        style={alimentacionStyles.input}
         placeholder="Calorías (ej: 89)"
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={placeholderColor}
         keyboardType="decimal-pad"
         value={form.calorias}
         onChangeText={form.setCalorias}
@@ -52,17 +51,16 @@ export const AlimentoForm = ({
         onQuitar={form.quitarNutriente}
       />
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={alimentacionStyles.formActionsRow}>
         <TouchableOpacity
           style={[
-            styles.primaryBtn,
-            { flex: 1, paddingVertical: 12, alignItems: 'center' },
-            guardando && { opacity: 0.6 },
+            alimentacionStyles.primaryBtnFlex,
+            guardando && alimentacionStyles.btnDisabled,
           ]}
           disabled={guardando}
           onPress={form.handleGuardar}
         >
-          <Text style={styles.primaryBtnText}>
+          <Text style={alimentacionStyles.primaryBtnText}>
             {guardando
               ? 'Guardando...'
               : alimentoAEditar
@@ -72,14 +70,14 @@ export const AlimentoForm = ({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.secondaryBtn, { paddingVertical: 12 }]}
+          style={alimentacionStyles.secondaryBtn}
           disabled={guardando}
           onPress={() => {
             form.limpiarCampos();
             onCancelarEdicion();
           }}
         >
-          <Text style={styles.secondaryBtnText}>Cancelar</Text>
+          <Text style={alimentacionStyles.secondaryBtnText}>Cancelar</Text>
         </TouchableOpacity>
       </View>
     </View>

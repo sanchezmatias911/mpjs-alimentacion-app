@@ -1,5 +1,4 @@
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
-import { colors } from '@/theme/colors';
+import { alimentacionStyles, placeholderColor } from '@/styles';
 import { AlimentoNutriente, TipoNutriente } from '@/types/databaseTypes/alimentacion.types';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -27,18 +26,15 @@ const NutrienteGrupo = ({
 }) => {
   if (items.length === 0) return null;
   return (
-    <View style={{ gap: 4 }}>
-      <Text style={styles.subLabel}>{titulo}</Text>
+    <View style={alimentacionStyles.nutrienteGrupo}>
+      <Text style={alimentacionStyles.subLabel}>{titulo}</Text>
       {items.map((n) => (
-        <View
-          key={n.nutrienteId}
-          style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 2 }}
-        >
-          <Text style={styles.cardSubtitle}>
+        <View key={n.nutrienteId} style={alimentacionStyles.nutrienteItemRow}>
+          <Text style={alimentacionStyles.cardSubtitle}>
             • {n.nombre}: {n.gramos} g
           </Text>
           <TouchableOpacity onPress={() => onQuitar(n.nutrienteId)}>
-            <Text style={styles.deleteText}>Quitar</Text>
+            <Text style={alimentacionStyles.deleteText}>Quitar</Text>
           </TouchableOpacity>
         </View>
       ))}
@@ -62,55 +58,65 @@ export const NutrientesEditor = ({
   const micros = nutrientes.filter((n) => n.tipo === 'micro');
 
   return (
-    <View style={styles.formSectionCard}>
-      <Text style={styles.subLabel}>Agregar Macro / Micronutriente</Text>
+    <View style={alimentacionStyles.formSectionCard}>
+      <Text style={alimentacionStyles.subLabel}>Agregar Macro / Micronutriente</Text>
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      <View style={alimentacionStyles.selectorRow}>
         <TouchableOpacity
-          style={[styles.chip, tipo === 'macro' && styles.chipSelected]}
+          style={[alimentacionStyles.chip, tipo === 'macro' && alimentacionStyles.chipSelected]}
           onPress={() => onChangeTipo('macro')}
         >
-          <Text style={[styles.chipText, tipo === 'macro' && styles.chipTextSelected]}>
+          <Text
+            style={[
+              alimentacionStyles.chipText,
+              tipo === 'macro' && alimentacionStyles.chipTextSelected,
+            ]}
+          >
             Macronutriente
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.chip, tipo === 'micro' && styles.chipSelected]}
+          style={[alimentacionStyles.chip, tipo === 'micro' && alimentacionStyles.chipSelected]}
           onPress={() => onChangeTipo('micro')}
         >
-          <Text style={[styles.chipText, tipo === 'micro' && styles.chipTextSelected]}>
+          <Text
+            style={[
+              alimentacionStyles.chipText,
+              tipo === 'micro' && alimentacionStyles.chipTextSelected,
+            ]}
+          >
             Micronutriente
           </Text>
         </TouchableOpacity>
       </View>
 
-      <View style={{ flexDirection: 'row', gap: 6 }}>
+      <View style={alimentacionStyles.nutrienteInputRow}>
         <TextInput
-          style={[styles.input, { flex: 2 }]}
+          style={[alimentacionStyles.input, alimentacionStyles.inputWide]}
           placeholder={tipo === 'macro' ? 'Ej: Proteína' : 'Ej: Potasio'}
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={placeholderColor}
           value={nutrienteNombre}
           onChangeText={onChangeNombre}
         />
         <TextInput
-          style={[styles.input, { flex: 1 }]}
+          style={alimentacionStyles.input}
           placeholder="Gramos"
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={placeholderColor}
           keyboardType="decimal-pad"
           value={nutrienteGramos}
           onChangeText={onChangeGramos}
         />
         <TouchableOpacity
-          style={[styles.primaryBtn, agregando && { opacity: 0.6 }]}
+          style={[alimentacionStyles.primaryBtn, agregando && alimentacionStyles.btnDisabled]}
           disabled={agregando}
           onPress={onAgregar}
         >
-          <Text style={styles.primaryBtnText}>+</Text>
+          <Text style={alimentacionStyles.primaryBtnText}>+</Text>
         </TouchableOpacity>
       </View>
 
       {macros.length === 0 && micros.length === 0 && (
-        <Text style={styles.emptyText}>Aún no agregaste nutrientes.</Text>
+        <Text style={alimentacionStyles.emptyText}>Aún no agregaste nutrientes.</Text>
       )}
 
       <NutrienteGrupo

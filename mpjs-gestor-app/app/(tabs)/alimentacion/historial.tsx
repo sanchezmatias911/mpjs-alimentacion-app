@@ -1,27 +1,10 @@
 import { CalorieBadge, ErrorBanner, LoadingView } from '@/components';
 import { useHistorial } from '@/hooks';
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
-import { colors } from '@/theme/colors';
+import { alimentacionStyles, calendarTheme } from '@/styles';
 import { formatFechaCorta, formatHora } from '@/utils/fecha';
 import { formatearKcal } from '@/utils/nutricion';
 import { FlatList, Text, View } from 'react-native';
 import { Calendar } from 'react-native-calendars';
-
-const calendarTheme = {
-  backgroundColor: colors.surface,
-  calendarBackground: colors.surface,
-  textSectionTitleColor: colors.textMuted,
-  selectedDayBackgroundColor: colors.primary,
-  selectedDayTextColor: colors.textInverse,
-  todayTextColor: colors.calories,
-  dayTextColor: colors.textPrimary,
-  textDisabledColor: colors.borderStrong,
-  dotColor: colors.primary,
-  selectedDotColor: colors.textInverse,
-  arrowColor: colors.primary,
-  monthTextColor: colors.textPrimary,
-  textMonthFontWeight: '700' as const,
-};
 
 export default function HistorialScreen() {
   const {
@@ -41,10 +24,10 @@ export default function HistorialScreen() {
     <FlatList
       data={registrosDia}
       keyExtractor={(item) => item.id.toString()}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={alimentacionStyles.content}
       ListHeaderComponent={
-        <View style={{ gap: 12, marginBottom: 12 }}>
-          <View style={styles.calendarCard}>
+        <View style={alimentacionStyles.headerStack}>
+          <View style={alimentacionStyles.calendarCard}>
             <Calendar
               current={fechaSeleccionada}
               onDayPress={(day) => setFechaSeleccionada(day.dateString)}
@@ -55,9 +38,9 @@ export default function HistorialScreen() {
 
           {errorCarga && <ErrorBanner message={errorCarga} />}
 
-          <View style={styles.card}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.cardTitle}>
+          <View style={alimentacionStyles.card}>
+            <View style={alimentacionStyles.cardBody}>
+              <Text style={alimentacionStyles.cardTitle}>
                 Resumen del {formatFechaCorta(fechaSeleccionada)}
               </Text>
               <CalorieBadge
@@ -69,13 +52,15 @@ export default function HistorialScreen() {
         </View>
       }
       ListEmptyComponent={
-        <Text style={styles.emptyText}>No hay comidas registradas para este día.</Text>
+        <Text style={alimentacionStyles.emptyText}>
+          No hay comidas registradas para este día.
+        </Text>
       }
       renderItem={({ item }) => (
-        <View style={styles.card}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>{item.plato_nombre}</Text>
-            <Text style={styles.cardSubtitle}>
+        <View style={alimentacionStyles.card}>
+          <View style={alimentacionStyles.cardBody}>
+            <Text style={alimentacionStyles.cardTitle}>{item.plato_nombre}</Text>
+            <Text style={alimentacionStyles.cardSubtitle}>
               {formatHora(item.fecha_hora)} • {formatearKcal(obtenerCaloriasRegistro(item))} kcal
             </Text>
           </View>

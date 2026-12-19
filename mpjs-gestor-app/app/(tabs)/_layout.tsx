@@ -1,4 +1,4 @@
-import { colors } from '@/theme/colors';
+import { tabsScreenOptions } from '@/styles';
 import { Tabs } from 'expo-router';
 import ComerIcon from '../../assets/ComerIcon.svg';
 import ComidasIcon from '../../assets/ComidasIcon.svg';
@@ -6,27 +6,7 @@ import UsuarioIcon from '../../assets/UsuarioIcon.svg';
 
 export default function TabsLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          borderTopWidth: 1,
-          height: 62,
-          paddingBottom: 8,
-          paddingTop: 6,
-        },
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-        },
-        headerStyle: { backgroundColor: colors.surface },
-        headerTitleStyle: { fontWeight: '700', color: colors.textPrimary, fontSize: 18 },
-        headerShadowVisible: false,
-      }}
-    >
+    <Tabs screenOptions={tabsScreenOptions}>
       <Tabs.Screen
         name="index"
         options={{

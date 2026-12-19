@@ -1,5 +1,5 @@
 import { CalorieBadge } from '@/components/ui';
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { alimentacionStyles } from '@/styles';
 import { AlimentoDB } from '@/types/databaseTypes/alimentacion.types';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
 
@@ -18,18 +18,18 @@ export const AlimentoItem = ({ item, onEditar, onEliminar }: AlimentoItemProps) 
   };
 
   return (
-    <View style={styles.card}>
-      <View style={{ flex: 1, marginRight: 12 }}>
-        <Text style={styles.cardTitle}>{item.nombre}</Text>
+    <View style={alimentacionStyles.card}>
+      <View style={alimentacionStyles.cardBodySpaced}>
+        <Text style={alimentacionStyles.cardTitle}>{item.nombre}</Text>
         <CalorieBadge calorias={item.calorias} />
       </View>
 
-      <View style={styles.cardActions}>
+      <View style={alimentacionStyles.cardActions}>
         <TouchableOpacity onPress={() => onEditar(item)}>
-          <Text style={styles.editText}>Editar</Text>
+          <Text style={alimentacionStyles.editText}>Editar</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={confirmarEliminacion}>
-          <Text style={styles.deleteText}>Eliminar</Text>
+          <Text style={alimentacionStyles.deleteText}>Eliminar</Text>
         </TouchableOpacity>
       </View>
     </View>

@@ -1,5 +1,6 @@
 import { AlimentoForm } from '@/components';
 import { useAlimentacion } from '@/context/AlimentacionContext';
+import { alimentacionStyles } from '@/styles';
 import { AlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -31,10 +32,13 @@ export default function AlimentoFormScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      style={alimentacionStyles.flexFill}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScrollView contentContainerStyle={{ padding: 16 }} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={alimentacionStyles.alimentoFormScrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
         <AlimentoForm
           alimentoAEditar={alimentoAEditar}
           onGuardar={handleGuardar}

@@ -1,7 +1,9 @@
 import { colors, radius, shadows } from '@/theme/colors';
 import { StyleSheet } from 'react-native';
 
-export const styles = StyleSheet.create({
+export type ModuleAccentTone = 'success' | 'primary' | 'calories' | 'info';
+
+export const homeStyles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
@@ -13,14 +15,8 @@ export const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 32,
   },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.background,
-  },
 
-  // --- Header de Inicio ---
+  // --- Header ---
   header: {
     marginBottom: 20,
   },
@@ -36,8 +32,13 @@ export const styles = StyleSheet.create({
     marginTop: 4,
     textTransform: 'capitalize',
   },
+  subtitlePlain: {
+    fontSize: 14,
+    color: colors.textMuted,
+    marginTop: 4,
+  },
 
-  // --- Hero Card de resumen ---
+  // --- Hero Card ---
   heroCard: {
     width: '100%',
     backgroundColor: colors.heroBackground,
@@ -97,6 +98,7 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 10,
   },
   heroMetaItem: {
     backgroundColor: colors.heroSurface,
@@ -116,7 +118,7 @@ export const styles = StyleSheet.create({
     color: colors.textInverse,
   },
 
-  // --- Sección de módulos (extensible) ---
+  // --- Sección de módulos ---
   modulesSection: {
     width: '100%',
     gap: 12,
@@ -159,6 +161,18 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  moduleIconSuccess: {
+    backgroundColor: colors.successSoft,
+  },
+  moduleIconPrimary: {
+    backgroundColor: colors.primarySoft,
+  },
+  moduleIconCalories: {
+    backgroundColor: colors.caloriesSoft,
+  },
+  moduleIconInfo: {
+    backgroundColor: colors.infoSoft,
   },
   moduleIconText: {
     fontSize: 22,
@@ -212,29 +226,23 @@ export const styles = StyleSheet.create({
     borderColor: colors.border,
     ...shadows.card,
   },
+  cardBody: {
+    flex: 1,
+    marginRight: 12,
+  },
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
     color: colors.textPrimary,
-  },
-  calorieBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.caloriesSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radius.pill,
-    marginTop: 6,
-  },
-  calorieBadgeText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.calories,
   },
   eatButton: {
     backgroundColor: colors.success,
     paddingVertical: 10,
     paddingHorizontal: 16,
     borderRadius: radius.md,
+  },
+  eatButtonDisabled: {
+    opacity: 0.6,
   },
   eatButtonText: {
     color: colors.textInverse,
@@ -257,18 +265,11 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  errorCard: {
-    width: '100%',
-    backgroundColor: colors.dangerSoft,
-    borderColor: colors.dangerBorder,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: 12,
-    marginBottom: 14,
-  },
-  errorText: {
-    color: colors.danger,
-    fontSize: 13,
-    fontWeight: '500',
-  },
 });
+
+export const moduleIconToneStyles = {
+  success: homeStyles.moduleIconSuccess,
+  primary: homeStyles.moduleIconPrimary,
+  calories: homeStyles.moduleIconCalories,
+  info: homeStyles.moduleIconInfo,
+} as const;

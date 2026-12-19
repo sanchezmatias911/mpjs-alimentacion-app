@@ -1,6 +1,6 @@
 import { AlimentoItem, LoadingView } from '@/components';
 import { useAlimentacion } from '@/context/AlimentacionContext';
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { alimentacionStyles } from '@/styles';
 import { AlimentoDB } from '@/types/databaseTypes/alimentacion.types';
 import { useRouter } from 'expo-router';
 import { Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
@@ -27,18 +27,18 @@ export default function AlimentosScreen() {
     <FlatList
       data={alimentos}
       keyExtractor={(item) => item.id.toString()}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={alimentacionStyles.content}
       ListHeaderComponent={
         <TouchableOpacity
-          style={[styles.primaryBtn, { paddingVertical: 12, alignItems: 'center', marginBottom: 12 }]}
+          style={alimentacionStyles.primaryBtnHeader}
           onPress={() => router.push('/alimento-form')}
         >
-          <Text style={styles.primaryBtnText}>+ Agregar alimento</Text>
+          <Text style={alimentacionStyles.primaryBtnText}>+ Agregar alimento</Text>
         </TouchableOpacity>
       }
       ListEmptyComponent={
-        <View style={styles.card}>
-          <Text style={styles.emptyText}>
+        <View style={alimentacionStyles.card}>
+          <Text style={alimentacionStyles.emptyText}>
             No hay alimentos cargados todavía. ¡Tocá &quot;Agregar alimento&quot; para empezar!
           </Text>
         </View>

@@ -1,4 +1,4 @@
-import { colors } from '@/theme/colors';
+import type { ModuleAccentTone } from '@/styles';
 import { Href } from 'expo-router';
 
 export interface ModuloHome {
@@ -6,7 +6,7 @@ export interface ModuloHome {
   icon: string;
   title: string;
   description: string;
-  accentBg: string;
+  accentTone: ModuleAccentTone;
   route: Href;
 }
 
@@ -20,7 +20,7 @@ export const MODULOS_HOME: ModuloHome[] = [
     icon: '🍽️',
     title: 'Comer platos',
     description: 'Registra lo que comiste y suma calorías al día.',
-    accentBg: colors.successSoft,
+    accentTone: 'success',
     route: '/(tabs)/comer',
   },
   {
@@ -28,7 +28,7 @@ export const MODULOS_HOME: ModuloHome[] = [
     icon: '🥗',
     title: 'Alimentación',
     description: 'Administra alimentos, arma platos y revisa el historial.',
-    accentBg: colors.primarySoft,
+    accentTone: 'primary',
     route: '/(tabs)/alimentacion',
   },
 ];

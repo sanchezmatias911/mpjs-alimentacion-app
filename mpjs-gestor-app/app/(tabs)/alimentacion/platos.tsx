@@ -1,6 +1,6 @@
 import { LoadingView, PlatoCard } from '@/components';
 import { useAlimentacion } from '@/context/AlimentacionContext';
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { alimentacionStyles } from '@/styles';
 import { PlatoDB } from '@/types/databaseTypes/alimentacion.types';
 import { useRouter } from 'expo-router';
 import { Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
@@ -27,7 +27,7 @@ export default function PlatosScreen() {
     <FlatList
       data={platos}
       keyExtractor={(item) => item.id.toString()}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={alimentacionStyles.content}
       renderItem={({ item }) => (
         <PlatoCard
           plato={item}
@@ -38,15 +38,15 @@ export default function PlatosScreen() {
       )}
       ListHeaderComponent={
         <TouchableOpacity
-          style={[styles.primaryBtn, { paddingVertical: 12, alignItems: 'center', marginBottom: 12 }]}
+          style={alimentacionStyles.primaryBtnHeader}
           onPress={() => router.push('/plato-form')}
         >
-          <Text style={styles.primaryBtnText}>+ Crear plato</Text>
+          <Text style={alimentacionStyles.primaryBtnText}>+ Crear plato</Text>
         </TouchableOpacity>
       }
       ListEmptyComponent={
-        <View style={styles.card}>
-          <Text style={styles.emptyText}>
+        <View style={alimentacionStyles.card}>
+          <Text style={alimentacionStyles.emptyText}>
             Aún no creaste platos. ¡Tocá &quot;Crear plato&quot; para armar el primero!
           </Text>
         </View>

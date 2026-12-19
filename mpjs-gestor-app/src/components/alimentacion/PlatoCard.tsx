@@ -1,5 +1,5 @@
 import { CalorieBadge } from '@/components/ui';
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { alimentacionStyles } from '@/styles';
 import { AlimentoDB, PlatoDB } from '@/types/databaseTypes/alimentacion.types';
 import { obtenerResumenPlato } from '@/utils/nutricion';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
@@ -30,31 +30,31 @@ export const PlatoCard = ({
   };
 
   return (
-    <View style={styles.card}>
-      <View style={{ flex: 1, marginRight: 12 }}>
-        <Text style={styles.cardTitle}>{plato.nombre}</Text>
-        <Text style={styles.cardSubtitle}>
+    <View style={alimentacionStyles.card}>
+      <View style={alimentacionStyles.cardBodySpaced}>
+        <Text style={alimentacionStyles.cardTitle}>{plato.nombre}</Text>
+        <Text style={alimentacionStyles.cardSubtitle}>
           {textoAlimentos || 'Sin alimentos asignados'}
         </Text>
         <CalorieBadge calorias={totalCalorias} />
         {macros.length > 0 && (
-          <Text style={styles.cardSubtitle}>
+          <Text style={alimentacionStyles.cardSubtitle}>
             Macros: {macros.map((n) => `${n.nombre} ${n.total.toFixed(1)}g`).join(', ')}
           </Text>
         )}
         {micros.length > 0 && (
-          <Text style={styles.cardSubtitle}>
+          <Text style={alimentacionStyles.cardSubtitle}>
             Micros: {micros.map((n) => `${n.nombre} ${n.total.toFixed(2)}g`).join(', ')}
           </Text>
         )}
       </View>
 
-      <View style={styles.cardActions}>
+      <View style={alimentacionStyles.cardActions}>
         <TouchableOpacity onPress={() => onEditar(plato)}>
-          <Text style={styles.editText}>Editar</Text>
+          <Text style={alimentacionStyles.editText}>Editar</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={confirmarEliminacion}>
-          <Text style={styles.deleteText}>Eliminar</Text>
+          <Text style={alimentacionStyles.deleteText}>Eliminar</Text>
         </TouchableOpacity>
       </View>
     </View>

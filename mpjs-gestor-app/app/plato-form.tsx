@@ -1,6 +1,5 @@
 import { usePlatoForm } from '@/hooks';
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
-import { colors } from '@/theme/colors';
+import { alimentacionStyles, placeholderColor } from '@/styles';
 import { parseNumeroDecimal } from '@/utils/fecha';
 import { formatearKcal } from '@/utils/nutricion';
 import { useLocalSearchParams } from 'expo-router';
@@ -20,25 +19,25 @@ export default function PlatoFormScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1 }}
+      style={alimentacionStyles.flexFill}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 12 }}
+        contentContainerStyle={alimentacionStyles.formScrollContent}
         keyboardShouldPersistTaps="handled"
       >
         <TextInput
-          style={styles.input}
+          style={alimentacionStyles.input}
           placeholder="Nombre del plato..."
-          placeholderTextColor={colors.textMuted}
+          placeholderTextColor={placeholderColor}
           value={form.nombrePlato}
           onChangeText={form.setNombrePlato}
         />
 
-        <Text style={styles.subLabel}>Selecciona los alimentos del plato:</Text>
-        <View style={styles.chipsContainer}>
+        <Text style={alimentacionStyles.subLabel}>Selecciona los alimentos del plato:</Text>
+        <View style={alimentacionStyles.chipsContainer}>
           {form.alimentos.length === 0 ? (
-            <Text style={styles.emptyText}>
+            <Text style={alimentacionStyles.emptyText}>
               Primero agrega alimentos en la sección Alimentos.
             </Text>
           ) : (
@@ -47,10 +46,15 @@ export default function PlatoFormScreen() {
               return (
                 <TouchableOpacity
                   key={a.id}
-                  style={[styles.chip, selected && styles.chipSelected]}
+                  style={[alimentacionStyles.chip, selected && alimentacionStyles.chipSelected]}
                   onPress={() => form.toggleAlimento(a.id)}
                 >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                  <Text
+                    style={[
+                      alimentacionStyles.chipText,
+                      selected && alimentacionStyles.chipTextSelected,
+                    ]}
+                  >
                     {a.nombre} ({formatearKcal(a.calorias)} kcal)
                   </Text>
                 </TouchableOpacity>
@@ -60,8 +64,8 @@ export default function PlatoFormScreen() {
         </View>
 
         {form.seleccionIds.length > 0 && (
-          <View style={styles.formSectionCard}>
-            <Text style={styles.subLabel}>Cantidades:</Text>
+          <View style={alimentacionStyles.formSectionCard}>
+            <Text style={alimentacionStyles.subLabel}>Cantidades:</Text>
             {form.seleccionIds.map((alimentoId) => {
               const info = form.alimentosMap.get(alimentoId);
               if (!info) return null;
@@ -71,18 +75,15 @@ export default function PlatoFormScreen() {
                 Number.isNaN(parsed) || parsed < 0 ? 0 : info.calorias * parsed;
 
               return (
-                <View
-                  key={alimentoId}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-                >
-                  <Text style={[styles.cardSubtitle, { flex: 1 }]}>
+                <View key={alimentoId} style={alimentacionStyles.cantidadRow}>
+                  <Text style={alimentacionStyles.cantidadLabel}>
                     {info.nombre} ({formatearKcal(kcalParcial)} kcal)
                   </Text>
                   <TextInput
-                    style={[styles.input, { flex: 0, width: 80, textAlign: 'center' }]}
+                    style={[alimentacionStyles.input, alimentacionStyles.inputCantidad]}
                     keyboardType="decimal-pad"
                     placeholder="Cant."
-                    placeholderTextColor={colors.textMuted}
+                    placeholderTextColor={placeholderColor}
                     value={texto}
                     onChangeText={(valor) => form.cambiarCantidad(alimentoId, valor)}
                   />
@@ -92,17 +93,16 @@ export default function PlatoFormScreen() {
           </View>
         )}
 
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+        <View style={alimentacionStyles.platoFormActionsRow}>
           <TouchableOpacity
             style={[
-              styles.primaryBtn,
-              { flex: 1, paddingVertical: 12, alignItems: 'center' },
-              form.guardando && { opacity: 0.6 },
+              alimentacionStyles.primaryBtnFlex,
+              form.guardando && alimentacionStyles.btnDisabled,
             ]}
             disabled={form.guardando}
             onPress={form.guardar}
           >
-            <Text style={styles.primaryBtnText}>
+            <Text style={alimentacionStyles.primaryBtnText}>
               {form.guardando
                 ? 'Guardando...'
                 : form.platoAEditar
@@ -112,11 +112,11 @@ export default function PlatoFormScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.secondaryBtn, { paddingVertical: 12 }]}
+            style={alimentacionStyles.secondaryBtn}
             disabled={form.guardando}
             onPress={form.cancelar}
           >
-            <Text style={styles.secondaryBtnText}>Cancelar</Text>
+            <Text style={alimentacionStyles.secondaryBtnText}>Cancelar</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

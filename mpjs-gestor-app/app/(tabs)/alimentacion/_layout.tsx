@@ -1,4 +1,4 @@
-import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { alimentacionStyles } from '@/styles';
 import { Href, Slot, usePathname, useRouter } from 'expo-router';
 import { Text, TouchableOpacity, View } from 'react-native';
 
@@ -25,22 +25,27 @@ export default function AlimentacionLayout() {
   ];
 
   return (
-    <View style={styles.container}>
-      <View style={styles.segmentContainer}>
+    <View style={alimentacionStyles.container}>
+      <View style={alimentacionStyles.segmentContainer}>
         {tabs.map((tab) => (
           <TouchableOpacity
             key={tab.label}
-            style={[styles.segmentButton, tab.active && styles.segmentActive]}
+            style={[alimentacionStyles.segmentButton, tab.active && alimentacionStyles.segmentActive]}
             onPress={() => router.replace(tab.route)}
           >
-            <Text style={[styles.segmentText, tab.active && styles.segmentTextActive]}>
+            <Text
+              style={[
+                alimentacionStyles.segmentText,
+                tab.active && alimentacionStyles.segmentTextActive,
+              ]}
+            >
               {tab.label}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      <View style={{ flex: 1 }}>
+      <View style={alimentacionStyles.flexFill}>
         <Slot />
       </View>
     </View>

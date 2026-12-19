@@ -1,6 +1,6 @@
 import { ComerPlatoCard, ErrorBanner, LoadingView } from '@/components';
 import { useComerPlato } from '@/hooks';
-import { styles } from '@/styles/home.style/home.style';
+import { homeStyles } from '@/styles';
 import { calcularCaloriasPlato } from '@/utils/nutricion';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -12,13 +12,13 @@ export default function ComerScreen() {
 
   return (
     <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
+      style={homeStyles.screen}
+      contentContainerStyle={homeStyles.container}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.header}>
-        <Text style={styles.greeting}>Comer plato</Text>
-        <Text style={[styles.subtitle, { textTransform: 'none' }]}>
+      <View style={homeStyles.header}>
+        <Text style={homeStyles.greeting}>Comer plato</Text>
+        <Text style={homeStyles.subtitlePlain}>
           Selecciona un plato para registrarlo en tu historial de hoy.
         </Text>
       </View>
@@ -26,8 +26,8 @@ export default function ComerScreen() {
       {error && <ErrorBanner message={error} />}
 
       {platos.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Text style={styles.emptyText}>
+        <View style={homeStyles.emptyCard}>
+          <Text style={homeStyles.emptyText}>
             Todavía no hay platos creados. Ve a Alimentación para armar uno.
           </Text>
         </View>

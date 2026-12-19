@@ -1,7 +1,7 @@
 import { ErrorBanner, LoadingView, ModuloCard, ResumenDiarioCard } from '@/components';
 import { MODULOS_HOME } from '@/config/homeModulos';
 import { useHomeResumen } from '@/hooks';
-import { styles } from '@/styles/home.style/home.style';
+import { homeStyles } from '@/styles';
 import { useRouter } from 'expo-router';
 import { ScrollView, Text, View } from 'react-native';
 
@@ -21,13 +21,13 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
+      style={homeStyles.screen}
+      contentContainerStyle={homeStyles.container}
       showsVerticalScrollIndicator={false}
     >
-      <View style={styles.header}>
-        <Text style={styles.greeting}>¡Hola, Matias!</Text>
-        <Text style={styles.subtitle}>
+      <View style={homeStyles.header}>
+        <Text style={homeStyles.greeting}>¡Hola, Matias!</Text>
+        <Text style={homeStyles.subtitle}>
           {fechaTexto} • {horaTexto}
         </Text>
       </View>
@@ -40,28 +40,28 @@ export default function HomeScreen() {
         platosGuardadosCount={platosGuardadosCount}
       />
 
-      <View style={styles.modulesSection}>
-        <View style={styles.sectionHeaderRow}>
+      <View style={homeStyles.modulesSection}>
+        <View style={homeStyles.sectionHeaderRow}>
           <View>
-            <Text style={styles.sectionTitle}>Secciones</Text>
-            <Text style={styles.sectionSubtitle}>Elige una acción para empezar</Text>
+            <Text style={homeStyles.sectionTitle}>Secciones</Text>
+            <Text style={homeStyles.sectionSubtitle}>Elige una acción para empezar</Text>
           </View>
         </View>
 
-        <View style={styles.modulesGrid}>
+        <View style={homeStyles.modulesGrid}>
           {MODULOS_HOME.map((modulo) => (
             <ModuloCard
               key={modulo.id}
               icon={modulo.icon}
               title={modulo.title}
               description={modulo.description}
-              accentBg={modulo.accentBg}
+              accentTone={modulo.accentTone}
               onPress={() => router.push(modulo.route)}
             />
           ))}
 
-          <View style={styles.futureModuleSlot}>
-            <Text style={styles.futureModuleText}>+ Más secciones próximamente</Text>
+          <View style={homeStyles.futureModuleSlot}>
+            <Text style={homeStyles.futureModuleText}>+ Más secciones próximamente</Text>
           </View>
         </View>
       </View>

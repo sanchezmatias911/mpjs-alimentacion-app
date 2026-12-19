@@ -1,5 +1,5 @@
 import { AlimentacionProvider } from '@/context/AlimentacionContext';
-import { colors } from '@/theme/colors';
+import { rootStackScreenOptions } from '@/styles';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
@@ -7,15 +7,7 @@ export default function RootLayout() {
   return (
     <AlimentacionProvider>
       <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: colors.surface },
-          headerTintColor: colors.primary,
-          headerTitleStyle: { fontWeight: '700', color: colors.textPrimary },
-          headerShadowVisible: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      >
+      <Stack screenOptions={rootStackScreenOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen
           name="alimento-form"

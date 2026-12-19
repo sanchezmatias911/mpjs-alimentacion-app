@@ -1,11 +1,12 @@
-import { styles } from '@/styles/home.style/home.style';
+import { homeStyles, moduleIconToneStyles } from '@/styles';
+import type { ModuleAccentTone } from '@/styles';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 export interface ModuloCardProps {
   icon: string;
   title: string;
   description: string;
-  accentBg: string;
+  accentTone: ModuleAccentTone;
   onPress: () => void;
 }
 
@@ -13,24 +14,20 @@ export const ModuloCard = ({
   icon,
   title,
   description,
-  accentBg,
+  accentTone,
   onPress,
 }: ModuloCardProps) => (
-  <TouchableOpacity
-    style={styles.moduleCard}
-    activeOpacity={0.8}
-    onPress={onPress}
-  >
-    <View style={[styles.moduleIconBox, { backgroundColor: accentBg }]}>
-      <Text style={styles.moduleIconText}>{icon}</Text>
+  <TouchableOpacity style={homeStyles.moduleCard} activeOpacity={0.8} onPress={onPress}>
+    <View style={[homeStyles.moduleIconBox, moduleIconToneStyles[accentTone]]}>
+      <Text style={homeStyles.moduleIconText}>{icon}</Text>
     </View>
 
-    <View style={styles.moduleBody}>
-      <Text style={styles.moduleTitle}>{title}</Text>
-      <Text style={styles.moduleDescription}>{description}</Text>
+    <View style={homeStyles.moduleBody}>
+      <Text style={homeStyles.moduleTitle}>{title}</Text>
+      <Text style={homeStyles.moduleDescription}>{description}</Text>
     </View>
 
-    <Text style={styles.moduleChevron}>›</Text>
+    <Text style={homeStyles.moduleChevron}>›</Text>
   </TouchableOpacity>
 );
 
