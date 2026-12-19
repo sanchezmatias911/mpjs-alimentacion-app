@@ -1,12 +1,13 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
 import { PlatoDB } from '@/types/databaseTypes/alimentacion.types';
+import { formatearKcal, obtenerResumenPlato } from '@/utils/nutricion';
 import { useRouter } from 'expo-router';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
 
 export default function PlatosScreen() {
   const router = useRouter();
-  const { alimentos, platos, eliminarPlato } = useAlimentacion();
+  const { alimentosMap, platos, eliminarPlato, cargando } = useAlimentacion();
 
   const irACrear = () => {
     router.push('/plato-form');
@@ -16,45 +17,37 @@ export default function PlatosScreen() {
     router.push({ pathname: '/plato-form', params: { id: plato.id.toString() } });
   };
 
+  const confirmarEliminacion = (plato: PlatoDB) => {
+    Alert.alert('Eliminar plato', `¿Eliminar "${plato.nombre}"?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await eliminarPlato(plato.id);
+          } catch {
+            Alert.alert('Error', 'No se pudo eliminar el plato.');
+          }
+        },
+      },
+    ]);
+  };
+
   const renderPlato = ({ item: plato }: { item: PlatoDB }) => {
-    const detalleAlimentos = plato.alimentos
-      .map((item) => {
-        const alimento = alimentos.find((a) => a.id === item.alimentoId);
-        return alimento ? { alimento, cantidad: item.cantidad } : null;
-      })
-      .filter((x) => x !== null);
-
-    const textoAlimentos = detalleAlimentos
-      .map((x) => `${x.cantidad}x ${x.alimento.nombre}`)
-      .join(', ');
-
-    const totalCalorias = detalleAlimentos.reduce(
-      (sum, x) => sum + (x.alimento.calorias ?? 0) * x.cantidad,
-      0
+    const { textoAlimentos, totalCalorias, macros, micros } = obtenerResumenPlato(
+      plato,
+      alimentosMap
     );
-
-    const resumen = new Map<number, { nombre: string; tipo: 'macro' | 'micro'; total: number }>();
-    for (const { alimento, cantidad } of detalleAlimentos) {
-      for (const n of alimento.nutrientes ?? []) {
-        const aporte = n.gramos * cantidad;
-        const actual = resumen.get(n.nutrienteId);
-        if (actual) actual.total += aporte;
-        else resumen.set(n.nutrienteId, { nombre: n.nombre, tipo: n.tipo, total: aporte });
-      }
-    }
-
-    const lista = Array.from(resumen.values());
-    const macros = lista.filter((n) => n.tipo === 'macro');
-    const micros = lista.filter((n) => n.tipo === 'micro');
 
     return (
       <View style={styles.card}>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, marginRight: 12 }}>
           <Text style={styles.cardTitle}>{plato.nombre}</Text>
           <Text style={styles.cardSubtitle}>
             {textoAlimentos || 'Sin alimentos asignados'}
           </Text>
-          <Text style={styles.cardSubtitle}>🔥 Total: {totalCalorias} kcal</Text>
+          <Text style={styles.cardSubtitle}>🔥 Total: {formatearKcal(totalCalorias)} kcal</Text>
           {macros.length > 0 && (
             <Text style={styles.cardSubtitle}>
               Macros: {macros.map((n) => `${n.nombre} ${n.total.toFixed(1)}g`).join(', ')}
@@ -70,13 +63,21 @@ export default function PlatosScreen() {
           <TouchableOpacity onPress={() => irAEditar(plato)}>
             <Text style={styles.editText}>Editar</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => eliminarPlato(plato.id)}>
+          <TouchableOpacity onPress={() => confirmarEliminacion(plato)}>
             <Text style={styles.deleteText}>Eliminar</Text>
           </TouchableOpacity>
         </View>
       </View>
     );
   };
+
+  if (cargando) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#2563eb" />
+      </View>
+    );
+  }
 
   return (
     <FlatList
@@ -98,7 +99,7 @@ export default function PlatosScreen() {
       ListEmptyComponent={
         <View style={styles.card}>
           <Text style={styles.emptyText}>
-            Aún no creaste platos. ¡Tocá "Crear plato" para armar el primero!
+            Aún no creaste platos. ¡Tocá &quot;Crear plato&quot; para armar el primero!
           </Text>
         </View>
       }

@@ -1,5 +1,6 @@
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
 import { AlimentoDB } from '@/types/databaseTypes/alimentacion.types';
+import { formatearKcal } from '@/utils/nutricion';
 import { Alert, Text, TouchableOpacity, View } from 'react-native';
 
 interface AlimentoItemProps {
@@ -18,9 +19,9 @@ export const AlimentoItem = ({ item, onEditar, onEliminar }: AlimentoItemProps) 
 
   return (
     <View style={styles.card}>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, marginRight: 12 }}>
         <Text style={styles.cardTitle}>{item.nombre}</Text>
-        <Text style={styles.cardSubtitle}>🔥 {item.calorias} kcal</Text>
+        <Text style={styles.cardSubtitle}>🔥 {formatearKcal(item.calorias)} kcal</Text>
       </View>
 
       <View style={styles.cardActions}>

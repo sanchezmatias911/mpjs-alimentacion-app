@@ -3,15 +3,31 @@ import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
 import { AlimentoDB } from '@/types/databaseTypes/alimentacion.types';
 import { useRouter } from 'expo-router';
-import { FlatList, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
 
 export default function AlimentosScreen() {
   const router = useRouter();
-  const { alimentos, eliminarAlimento } = useAlimentacion();
+  const { alimentos, eliminarAlimento, cargando } = useAlimentacion();
 
   const irAEditar = (item: AlimentoDB) => {
     router.push({ pathname: '/alimento-form', params: { id: item.id.toString() } });
   };
+
+  const handleEliminar = async (id: number) => {
+    try {
+      await eliminarAlimento(id);
+    } catch {
+      Alert.alert('Error', 'No se pudo eliminar el alimento.');
+    }
+  };
+
+  if (cargando) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#2563eb" />
+      </View>
+    );
+  }
 
   return (
     <FlatList
@@ -29,7 +45,7 @@ export default function AlimentosScreen() {
       ListEmptyComponent={
         <View style={styles.card}>
           <Text style={styles.emptyText}>
-            No hay alimentos cargados todavía. ¡Tocá "Agregar alimento" para empezar!
+            No hay alimentos cargados todavía. ¡Tocá &quot;Agregar alimento&quot; para empezar!
           </Text>
         </View>
       }
@@ -37,7 +53,7 @@ export default function AlimentosScreen() {
         <AlimentoItem
           item={item}
           onEditar={irAEditar}
-          onEliminar={eliminarAlimento}
+          onEliminar={handleEliminar}
         />
       )}
     />

@@ -18,26 +18,25 @@ export default function TabsLayout() {
         options={{
           title: 'Inicio',
           tabBarIcon: ({ color, size }) => (
-            <UsuarioIcon width={size} height={size} />
+            <UsuarioIcon width={size} height={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="comer"
         options={{
-        title: 'Comer',
-        tabBarIcon: ({ color, size }) => (
-            <ComerIcon width={size} height={size} />
-        ),
-  }}
-/>
-    
+          title: 'Comer',
+          tabBarIcon: ({ color, size }) => (
+            <ComerIcon width={size} height={size} fill={color} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="alimentacion"
         options={{
-          title: 'Alimentacion',
+          title: 'Alimentación',
           tabBarIcon: ({ color, size }) => (
-           <ComidasIcon width={size} height={size} />
+            <ComidasIcon width={size} height={size} color={color} />
           ),
         }}
       />

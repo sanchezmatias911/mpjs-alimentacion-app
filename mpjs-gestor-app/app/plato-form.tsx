@@ -1,129 +1,203 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
 import { PlatoAlimentoInput } from '@/types/databaseTypes/alimentacion.types';
+import { parseNumeroDecimal } from '@/utils/fecha';
+import { formatearKcal } from '@/utils/nutricion';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 
 export default function PlatoFormScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { alimentos, platos, agregarPlato, editarPlato } = useAlimentacion();
+  const { alimentos, alimentosMap, platosMap, agregarPlato, editarPlato } = useAlimentacion();
 
-  const platoAEditar = id ? platos.find((p) => p.id === Number(id)) ?? null : null;
+  const platoAEditar = id ? platosMap.get(Number(id)) ?? null : null;
 
   const [nombrePlato, setNombrePlato] = useState('');
-  const [alimentosSeleccionados, setAlimentosSeleccionados] = useState<PlatoAlimentoInput[]>([]);
+  const [seleccionIds, setSeleccionIds] = useState<number[]>([]);
+  const [cantidadesTexto, setCantidadesTexto] = useState<Record<number, string>>({});
+  const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
     if (platoAEditar) {
       setNombrePlato(platoAEditar.nombre);
-      setAlimentosSeleccionados(platoAEditar.alimentos);
+      setSeleccionIds(platoAEditar.alimentos.map((item) => item.alimentoId));
+      const mapaCantidades: Record<number, string> = {};
+      for (const item of platoAEditar.alimentos) {
+        mapaCantidades[item.alimentoId] = item.cantidad.toString();
+      }
+      setCantidadesTexto(mapaCantidades);
     }
   }, [platoAEditar]);
 
   const toggleAlimentoEnPlato = (alimentoId: number) => {
-    setAlimentosSeleccionados((prev) => {
-      const existe = prev.some((item) => item.alimentoId === alimentoId);
-      if (existe) return prev.filter((item) => item.alimentoId !== alimentoId);
-      return [...prev, { alimentoId, cantidad: 1 }];
-    });
+    const yaSeleccionado = seleccionIds.includes(alimentoId);
+    if (yaSeleccionado) {
+      setSeleccionIds((prev) => prev.filter((itemId) => itemId !== alimentoId));
+      setCantidadesTexto((cantPrev) => {
+        const copia = { ...cantPrev };
+        delete copia[alimentoId];
+        return copia;
+      });
+    } else {
+      setSeleccionIds((prev) => (prev.includes(alimentoId) ? prev : [...prev, alimentoId]));
+      setCantidadesTexto((cantPrev) => ({
+        ...cantPrev,
+        [alimentoId]: cantPrev[alimentoId] ?? '1',
+      }));
+    }
   };
 
   const cambiarCantidad = (alimentoId: number, texto: string) => {
-    const valor = Number(texto);
-    setAlimentosSeleccionados((prev) =>
-      prev.map((item) =>
-        item.alimentoId === alimentoId ? { ...item, cantidad: isNaN(valor) ? 0 : valor } : item
-      )
-    );
+    setCantidadesTexto((prev) => ({ ...prev, [alimentoId]: texto }));
   };
 
   const handleGuardar = async () => {
-    if (!nombrePlato.trim()) return;
-    if (platoAEditar) {
-      await editarPlato(platoAEditar.id, nombrePlato.trim(), alimentosSeleccionados);
-    } else {
-      await agregarPlato(nombrePlato.trim(), alimentosSeleccionados);
+    if (guardando) return;
+    if (!nombrePlato.trim()) {
+      Alert.alert('Falta el nombre', 'Ingresa el nombre del plato.');
+      return;
     }
-    router.back();
+
+    const items: PlatoAlimentoInput[] = [];
+    for (const alimentoId of seleccionIds) {
+      const texto = cantidadesTexto[alimentoId] ?? '';
+      const cantidad = parseNumeroDecimal(texto);
+      if (Number.isNaN(cantidad) || cantidad <= 0) {
+        const nombreAlimento = alimentosMap.get(alimentoId)?.nombre ?? 'seleccionado';
+        Alert.alert(
+          'Cantidad inválida',
+          `Ingresa una cantidad mayor a 0 para "${nombreAlimento}".`
+        );
+        return;
+      }
+      items.push({ alimentoId, cantidad });
+    }
+
+    try {
+      setGuardando(true);
+      if (platoAEditar) {
+        await editarPlato(platoAEditar.id, nombrePlato.trim(), items);
+      } else {
+        await agregarPlato(nombrePlato.trim(), items);
+      }
+      router.back();
+    } catch {
+      Alert.alert('Error', 'No se pudo guardar el plato. Intenta nuevamente.');
+    } finally {
+      setGuardando(false);
+    }
   };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <TextInput
-        style={styles.input}
-        placeholder="Nombre del plato..."
-        value={nombrePlato}
-        onChangeText={setNombrePlato}
-      />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 12 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <TextInput
+          style={styles.input}
+          placeholder="Nombre del plato..."
+          value={nombrePlato}
+          onChangeText={setNombrePlato}
+        />
 
-      <Text style={styles.subLabel}>Selecciona los alimentos del plato:</Text>
-      <View style={styles.chipsContainer}>
-        {alimentos.length === 0 ? (
-          <Text style={styles.emptyText}>Primero agrega alimentos en la sección Alimentos.</Text>
-        ) : (
-          alimentos.map((a) => {
-            const selected = alimentosSeleccionados.some((item) => item.alimentoId === a.id);
-            return (
-              <TouchableOpacity
-                key={a.id}
-                style={[styles.chip, selected && styles.chipSelected]}
-                onPress={() => toggleAlimentoEnPlato(a.id)}
-              >
-                <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                  {a.nombre} ({a.calorias} kcal)
-                </Text>
-              </TouchableOpacity>
-            );
-          })
-        )}
-      </View>
-
-      {alimentosSeleccionados.length > 0 && (
-        <View style={{ gap: 8 }}>
-          <Text style={styles.subLabel}>Cantidades:</Text>
-          {alimentosSeleccionados.map((item) => {
-            const info = alimentos.find((a) => a.id === item.alimentoId);
-            if (!info) return null;
-            return (
-              <View
-                key={item.alimentoId}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
-              >
-                <Text style={[styles.cardSubtitle, { flex: 1 }]}>
-                  {info.nombre} ({info.calorias * item.cantidad} kcal)
-                </Text>
-                <TextInput
-                  style={[styles.input, { width: 80, textAlign: 'center' }]}
-                  keyboardType="numeric"
-                  placeholder="Cant."
-                  value={item.cantidad.toString()}
-                  onChangeText={(texto) => cambiarCantidad(item.alimentoId, texto)}
-                />
-              </View>
-            );
-          })}
+        <Text style={styles.subLabel}>Selecciona los alimentos del plato:</Text>
+        <View style={styles.chipsContainer}>
+          {alimentos.length === 0 ? (
+            <Text style={styles.emptyText}>
+              Primero agrega alimentos en la sección Alimentos.
+            </Text>
+          ) : (
+            alimentos.map((a) => {
+              const selected = seleccionIds.includes(a.id);
+              return (
+                <TouchableOpacity
+                  key={a.id}
+                  style={[styles.chip, selected && styles.chipSelected]}
+                  onPress={() => toggleAlimentoEnPlato(a.id)}
+                >
+                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                    {a.nombre} ({formatearKcal(a.calorias)} kcal)
+                  </Text>
+                </TouchableOpacity>
+              );
+            })
+          )}
         </View>
-      )}
 
-      <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
-        <TouchableOpacity
-          style={[styles.primaryBtn, { flex: 1, paddingVertical: 12, alignItems: 'center' }]}
-          onPress={handleGuardar}
-        >
-          <Text style={styles.primaryBtnText}>
-            {platoAEditar ? 'Guardar cambios' : 'Crear plato'}
-          </Text>
-        </TouchableOpacity>
+        {seleccionIds.length > 0 && (
+          <View style={{ gap: 8 }}>
+            <Text style={styles.subLabel}>Cantidades:</Text>
+            {seleccionIds.map((alimentoId) => {
+              const info = alimentosMap.get(alimentoId);
+              if (!info) return null;
+              const texto = cantidadesTexto[alimentoId] ?? '1';
+              const parsed = parseNumeroDecimal(texto);
+              const kcalParcial = Number.isNaN(parsed) || parsed < 0 ? 0 : info.calorias * parsed;
 
-        <TouchableOpacity
-          style={[styles.primaryBtn, { backgroundColor: '#64748b', paddingVertical: 12 }]}
-          onPress={() => router.back()}
-        >
-          <Text style={styles.primaryBtnText}>Cancelar</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+              return (
+                <View
+                  key={alimentoId}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+                >
+                  <Text style={[styles.cardSubtitle, { flex: 1 }]}>
+                    {info.nombre} ({formatearKcal(kcalParcial)} kcal)
+                  </Text>
+                  <TextInput
+                    style={[styles.input, { flex: 0, width: 80, textAlign: 'center' }]}
+                    keyboardType="decimal-pad"
+                    placeholder="Cant."
+                    value={texto}
+                    onChangeText={(valor) => cambiarCantidad(alimentoId, valor)}
+                  />
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+          <TouchableOpacity
+            style={[
+              styles.primaryBtn,
+              { flex: 1, paddingVertical: 12, alignItems: 'center' },
+              guardando && { opacity: 0.6 },
+            ]}
+            disabled={guardando}
+            onPress={handleGuardar}
+          >
+            <Text style={styles.primaryBtnText}>
+              {guardando
+                ? 'Guardando...'
+                : platoAEditar
+                  ? 'Guardar cambios'
+                  : 'Crear plato'}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.primaryBtn, { backgroundColor: '#64748b', paddingVertical: 12 }]}
+            disabled={guardando}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.primaryBtnText}>Cancelar</Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }

@@ -7,9 +7,21 @@ export default function AlimentacionLayout() {
   const pathname = usePathname();
 
   const tabs: { label: string; route: Href; active: boolean }[] = [
-    { label: 'Alimentos', route: '/(tabs)/alimentacion', active: pathname === '/alimentacion' },
-    { label: 'Platos', route: '/(tabs)/alimentacion/platos', active: pathname.includes('platos') },
-    { label: 'Historial', route: '/(tabs)/alimentacion/historial', active: pathname.includes('historial') },
+    {
+      label: 'Alimentos',
+      route: '/(tabs)/alimentacion',
+      active: pathname === '/alimentacion' || pathname === '/alimentacion/',
+    },
+    {
+      label: 'Platos',
+      route: '/(tabs)/alimentacion/platos',
+      active: pathname.includes('platos'),
+    },
+    {
+      label: 'Historial',
+      route: '/(tabs)/alimentacion/historial',
+      active: pathname.includes('historial'),
+    },
   ];
 
   return (

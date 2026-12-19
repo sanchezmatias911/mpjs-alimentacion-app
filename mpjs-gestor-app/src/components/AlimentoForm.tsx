@@ -6,19 +6,22 @@ import {
   AlimentoNutriente,
   TipoNutriente,
 } from '@/types/databaseTypes/alimentacion.types';
+import { parseNumeroDecimal } from '@/utils/fecha';
 import { useEffect, useState } from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 interface AlimentoFormProps {
   alimentoAEditar: AlimentoDB | null;
-  onGuardar: (datos: AlimentoInput) => void;
+  onGuardar: (datos: AlimentoInput) => Promise<void> | void;
   onCancelarEdicion: () => void;
+  guardando?: boolean;
 }
 
 export const AlimentoForm = ({
   alimentoAEditar,
   onGuardar,
   onCancelarEdicion,
+  guardando = false,
 }: AlimentoFormProps) => {
   const { agregarNutriente } = useAlimentacion();
 
@@ -30,6 +33,7 @@ export const AlimentoForm = ({
   const [tipo, setTipo] = useState<TipoNutriente>('macro');
   const [nutrienteNombre, setNutrienteNombre] = useState('');
   const [nutrienteGramos, setNutrienteGramos] = useState('');
+  const [agregandoNutriente, setAgregandoNutriente] = useState(false);
 
   useEffect(() => {
     if (alimentoAEditar) {
@@ -50,42 +54,70 @@ export const AlimentoForm = ({
   };
 
   const handleAgregarNutriente = async () => {
+    if (agregandoNutriente) return;
     const nLimpio = nutrienteNombre.trim();
-    const gramos = Number(nutrienteGramos);
-    if (!nLimpio || isNaN(gramos) || gramos <= 0) return;
+    const gramos = parseNumeroDecimal(nutrienteGramos);
 
-    const nutrienteId = await agregarNutriente(nLimpio, tipo);
+    if (!nLimpio) {
+      Alert.alert('Falta el nombre', 'Ingresa el nombre del nutriente.');
+      return;
+    }
+    if (Number.isNaN(gramos) || gramos <= 0) {
+      Alert.alert('Cantidad inválida', 'Ingresa un número de gramos mayor a 0.');
+      return;
+    }
 
-    setNutrientes((prev) => {
-      const existe = prev.some((item) => item.nutrienteId === nutrienteId);
-      const nuevo: AlimentoNutriente = {
-        nutrienteId,
-        nombre: nLimpio,
-        tipo,
-        gramos,
-      };
-      if (existe) {
-        return prev.map((item) => (item.nutrienteId === nutrienteId ? nuevo : item));
-      }
-      return [...prev, nuevo];
-    });
+    try {
+      setAgregandoNutriente(true);
+      const nutrienteGuardado = await agregarNutriente(nLimpio, tipo);
 
-    setNutrienteNombre('');
-    setNutrienteGramos('');
+      setNutrientes((prev) => {
+        const existe = prev.some((item) => item.nutrienteId === nutrienteGuardado.id);
+        const nuevo: AlimentoNutriente = {
+          nutrienteId: nutrienteGuardado.id,
+          nombre: nutrienteGuardado.nombre,
+          tipo: nutrienteGuardado.tipo,
+          gramos,
+        };
+        if (existe) {
+          return prev.map((item) =>
+            item.nutrienteId === nutrienteGuardado.id ? nuevo : item
+          );
+        }
+        return [...prev, nuevo];
+      });
+
+      setNutrienteNombre('');
+      setNutrienteGramos('');
+    } catch {
+      Alert.alert('Error', 'No se pudo agregar el nutriente.');
+    } finally {
+      setAgregandoNutriente(false);
+    }
   };
 
   const quitarNutriente = (nutrienteId: number) => {
     setNutrientes((prev) => prev.filter((item) => item.nutrienteId !== nutrienteId));
   };
 
-  const handleGuardar = () => {
-    if (!nombre.trim()) return;
-    onGuardar({
+  const handleGuardar = async () => {
+    if (guardando) return;
+    if (!nombre.trim()) {
+      Alert.alert('Falta el nombre', 'Ingresa el nombre del alimento.');
+      return;
+    }
+
+    const kcalParsed = calorias.trim() ? parseNumeroDecimal(calorias) : 0;
+    if (Number.isNaN(kcalParsed) || kcalParsed < 0) {
+      Alert.alert('Calorías inválidas', 'Ingresa un valor numérico válido (0 o mayor).');
+      return;
+    }
+
+    await onGuardar({
       nombre: nombre.trim(),
-      calorias: Number(calorias) || 0,
+      calorias: kcalParsed,
       nutrientes,
     });
-    limpiarCampos();
   };
 
   const macros = nutrientes.filter((n) => n.tipo === 'macro');
@@ -103,7 +135,7 @@ export const AlimentoForm = ({
       <TextInput
         style={styles.input}
         placeholder="Calorías (ej: 89)"
-        keyboardType="numeric"
+        keyboardType="decimal-pad"
         value={calorias}
         onChangeText={setCalorias}
       />
@@ -149,11 +181,15 @@ export const AlimentoForm = ({
           <TextInput
             style={[styles.input, { flex: 1 }]}
             placeholder="Gramos"
-            keyboardType="numeric"
+            keyboardType="decimal-pad"
             value={nutrienteGramos}
             onChangeText={setNutrienteGramos}
           />
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleAgregarNutriente}>
+          <TouchableOpacity
+            style={[styles.primaryBtn, agregandoNutriente && { opacity: 0.6 }]}
+            disabled={agregandoNutriente}
+            onPress={handleAgregarNutriente}
+          >
             <Text style={styles.primaryBtnText}>+</Text>
           </TouchableOpacity>
         </View>
@@ -212,16 +248,26 @@ export const AlimentoForm = ({
 
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TouchableOpacity
-          style={[styles.primaryBtn, { flex: 1, paddingVertical: 12, alignItems: 'center' }]}
+          style={[
+            styles.primaryBtn,
+            { flex: 1, paddingVertical: 12, alignItems: 'center' },
+            guardando && { opacity: 0.6 },
+          ]}
+          disabled={guardando}
           onPress={handleGuardar}
         >
           <Text style={styles.primaryBtnText}>
-            {alimentoAEditar ? 'Guardar cambios' : 'Agregar alimento'}
+            {guardando
+              ? 'Guardando...'
+              : alimentoAEditar
+                ? 'Guardar cambios'
+                : 'Agregar alimento'}
           </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.primaryBtn, { backgroundColor: '#64748b', paddingVertical: 12 }]}
+          disabled={guardando}
           onPress={() => {
             limpiarCampos();
             onCancelarEdicion();

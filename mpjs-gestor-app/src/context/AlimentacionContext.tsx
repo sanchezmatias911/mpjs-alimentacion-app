@@ -1,4 +1,9 @@
-import { AlimentacionService } from '@/database/alimentacionService';
+import {
+  AlimentoService,
+  HistorialService,
+  NutrienteService,
+  PlatoService,
+} from '@/database/service';
 import { initDatabase } from '@/database/db';
 import {
   AlimentoDB,
@@ -9,14 +14,31 @@ import {
   RegistroComidaDB,
   TipoNutriente,
 } from '@/types/databaseTypes/alimentacion.types';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import {
+  calcularCaloriasPlato,
+  crearMapaAlimentos,
+  crearMapaPlatos,
+} from '@/utils/nutricion';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 
 interface AlimentacionContextType {
   alimentos: AlimentoDB[];
+  alimentosMap: Map<number, AlimentoDB>;
   nutrientes: NutrienteDB[];
   platos: PlatoDB[];
+  platosMap: Map<number, PlatoDB>;
   historial: RegistroComidaDB[];
-  agregarNutriente: (nombre: string, tipo: TipoNutriente) => Promise<number>;
+  cargando: boolean;
+  error: string | null;
+  recargarTodo: () => Promise<void>;
+  agregarNutriente: (nombre: string, tipo: TipoNutriente) => Promise<NutrienteDB>;
   agregarAlimento: (alimento: AlimentoInput) => Promise<void>;
   editarAlimento: (id: number, alimento: AlimentoInput) => Promise<void>;
   eliminarAlimento: (id: number) => Promise<void>;
@@ -28,92 +50,204 @@ interface AlimentacionContextType {
 
 const AlimentacionContext = createContext<AlimentacionContextType | undefined>(undefined);
 
+const extraerMensajeError = (err: unknown): string => {
+  if (err instanceof Error && err.message) return err.message;
+  return 'Ocurrió un error inesperado con la base de datos.';
+};
+
 export function AlimentacionProvider({ children }: { children: React.ReactNode }) {
   const [alimentos, setAlimentos] = useState<AlimentoDB[]>([]);
   const [nutrientes, setNutrientes] = useState<NutrienteDB[]>([]);
   const [platos, setPlatos] = useState<PlatoDB[]>([]);
   const [historial, setHistorial] = useState<RegistroComidaDB[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const recargarTodo = async () => {
-    setAlimentos(await AlimentacionService.getAlimentos());
-    setNutrientes(await AlimentacionService.getNutrientes());
-    setPlatos(await AlimentacionService.getPlatos());
-    setHistorial(await AlimentacionService.getHistorial());
-  };
+  const alimentosMap = useMemo(() => crearMapaAlimentos(alimentos), [alimentos]);
+  const platosMap = useMemo(() => crearMapaPlatos(platos), [platos]);
+
+  const recargarTodo = useCallback(async () => {
+    const [listaAlimentos, listaNutrientes, listaPlatos, listaHistorial] =
+      await Promise.all([
+        AlimentoService.getAll(),
+        NutrienteService.getAll(),
+        PlatoService.getAll(),
+        HistorialService.getAll(),
+      ]);
+    setAlimentos(listaAlimentos);
+    setNutrientes(listaNutrientes);
+    setPlatos(listaPlatos);
+    setHistorial(listaHistorial);
+  }, []);
 
   useEffect(() => {
+    let activo = true;
     const iniciar = async () => {
-      await initDatabase();
-      await recargarTodo();
+      try {
+        setCargando(true);
+        setError(null);
+        await initDatabase();
+        if (activo) {
+          await recargarTodo();
+        }
+      } catch (err) {
+        if (activo) {
+          setError(extraerMensajeError(err));
+        }
+      } finally {
+        if (activo) {
+          setCargando(false);
+        }
+      }
     };
     iniciar();
+    return () => {
+      activo = false;
+    };
+  }, [recargarTodo]);
+
+  const ejecutar = useCallback(async <T,>(accion: () => Promise<T>): Promise<T> => {
+    try {
+      setError(null);
+      return await accion();
+    } catch (err) {
+      const mensaje = extraerMensajeError(err);
+      setError(mensaje);
+      throw err;
+    }
   }, []);
 
   // --- NUTRIENTES ---
-  const agregarNutriente = async (nombre: string, tipo: TipoNutriente) => {
-    const id = await AlimentacionService.crearNutriente(nombre, tipo);
-    setNutrientes(await AlimentacionService.getNutrientes());
-    return id;
-  };
+  const agregarNutriente = useCallback(
+    (nombre: string, tipo: TipoNutriente) =>
+      ejecutar(async () => {
+        const nutriente = await NutrienteService.crear(nombre, tipo);
+        setNutrientes(await NutrienteService.getAll());
+        return nutriente;
+      }),
+    [ejecutar]
+  );
 
   // --- ALIMENTOS ---
-  const agregarAlimento = async (alimento: AlimentoInput) => {
-    await AlimentacionService.crearAlimento(alimento);
-    setAlimentos(await AlimentacionService.getAlimentos());
-  };
+  const agregarAlimento = useCallback(
+    (alimento: AlimentoInput) =>
+      ejecutar(async () => {
+        await AlimentoService.crear(alimento);
+        setAlimentos(await AlimentoService.getAll());
+      }),
+    [ejecutar]
+  );
 
-  const editarAlimento = async (id: number, alimento: AlimentoInput) => {
-    await AlimentacionService.actualizarAlimento(id, alimento);
-    setAlimentos(await AlimentacionService.getAlimentos());
-  };
+  const editarAlimento = useCallback(
+    (id: number, alimento: AlimentoInput) =>
+      ejecutar(async () => {
+        await AlimentoService.actualizar(id, alimento);
+        setAlimentos(await AlimentoService.getAll());
+      }),
+    [ejecutar]
+  );
 
-  const eliminarAlimento = async (id: number) => {
-    await AlimentacionService.eliminarAlimento(id);
-    setAlimentos(await AlimentacionService.getAlimentos());
-    setPlatos(await AlimentacionService.getPlatos());
-  };
+  const eliminarAlimento = useCallback(
+    (id: number) =>
+      ejecutar(async () => {
+        await AlimentoService.eliminar(id);
+        const [listaAlimentos, listaPlatos] = await Promise.all([
+          AlimentoService.getAll(),
+          PlatoService.getAll(),
+        ]);
+        setAlimentos(listaAlimentos);
+        setPlatos(listaPlatos);
+      }),
+    [ejecutar]
+  );
 
   // --- PLATOS ---
-  const agregarPlato = async (nombre: string, alimentos: PlatoAlimentoInput[]) => {
-    await AlimentacionService.crearPlato(nombre, alimentos);
-    setPlatos(await AlimentacionService.getPlatos());
-  };
+  const agregarPlato = useCallback(
+    (nombre: string, alimentosPlato: PlatoAlimentoInput[]) =>
+      ejecutar(async () => {
+        await PlatoService.crear(nombre, alimentosPlato);
+        setPlatos(await PlatoService.getAll());
+      }),
+    [ejecutar]
+  );
 
-  const editarPlato = async (id: number, nombre: string, alimentos: PlatoAlimentoInput[]) => {
-    await AlimentacionService.actualizarPlato(id, nombre, alimentos);
-    setPlatos(await AlimentacionService.getPlatos());
-  };
+  const editarPlato = useCallback(
+    (id: number, nombre: string, alimentosPlato: PlatoAlimentoInput[]) =>
+      ejecutar(async () => {
+        await PlatoService.actualizar(id, nombre, alimentosPlato);
+        setPlatos(await PlatoService.getAll());
+      }),
+    [ejecutar]
+  );
 
-  const eliminarPlato = async (id: number) => {
-    await AlimentacionService.eliminarPlato(id);
-    setPlatos(await AlimentacionService.getPlatos());
-  };
+  const eliminarPlato = useCallback(
+    (id: number) =>
+      ejecutar(async () => {
+        await PlatoService.eliminar(id);
+        const [listaPlatos, listaHistorial] = await Promise.all([
+          PlatoService.getAll(),
+          HistorialService.getAll(),
+        ]);
+        setPlatos(listaPlatos);
+        setHistorial(listaHistorial);
+      }),
+    [ejecutar]
+  );
 
   // --- HISTORIAL ---
-  const registrarComida = async (plato: PlatoDB) => {
-    await AlimentacionService.registrarComida(plato.id, plato.nombre);
-    setHistorial(await AlimentacionService.getHistorial());
-  };
+  const registrarComida = useCallback(
+    (plato: PlatoDB) =>
+      ejecutar(async () => {
+        const caloriasTotal = calcularCaloriasPlato(plato, alimentosMap);
+        await HistorialService.registrarComida(plato.id, plato.nombre, caloriasTotal);
+        setHistorial(await HistorialService.getAll());
+      }),
+    [alimentosMap, ejecutar]
+  );
+
+  const value = useMemo(
+    () => ({
+      alimentos,
+      alimentosMap,
+      nutrientes,
+      platos,
+      platosMap,
+      historial,
+      cargando,
+      error,
+      recargarTodo,
+      agregarNutriente,
+      agregarAlimento,
+      editarAlimento,
+      eliminarAlimento,
+      agregarPlato,
+      editarPlato,
+      eliminarPlato,
+      registrarComida,
+    }),
+    [
+      alimentos,
+      alimentosMap,
+      nutrientes,
+      platos,
+      platosMap,
+      historial,
+      cargando,
+      error,
+      recargarTodo,
+      agregarNutriente,
+      agregarAlimento,
+      editarAlimento,
+      eliminarAlimento,
+      agregarPlato,
+      editarPlato,
+      eliminarPlato,
+      registrarComida,
+    ]
+  );
 
   return (
-    <AlimentacionContext.Provider
-      value={{
-        alimentos,
-        nutrientes,
-        platos,
-        historial,
-        agregarNutriente,
-        agregarAlimento,
-        editarAlimento,
-        eliminarAlimento,
-        agregarPlato,
-        editarPlato,
-        eliminarPlato,
-        registrarComida,
-      }}
-    >
-      {children}
-    </AlimentacionContext.Provider>
+    <AlimentacionContext.Provider value={value}>{children}</AlimentacionContext.Provider>
   );
 }
 

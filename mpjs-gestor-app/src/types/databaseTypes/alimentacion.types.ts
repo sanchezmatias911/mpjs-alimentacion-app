@@ -42,4 +42,6 @@ export interface RegistroComidaDB {
   plato_id: number | null;
   plato_nombre: string;
   fecha_hora: string;
+  fecha_local: string | null;
+  calorias_total: number | null;
 }

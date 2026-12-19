@@ -55,6 +55,7 @@ export const styles = StyleSheet.create({
     marginBottom: 14,
   },
   card: {
+    width: '100%',
     backgroundColor: '#ffffff',
     padding: 14,
     borderRadius: 10,
@@ -69,7 +70,6 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#0f172a',
-    flex: 1,
   },
   eatButton: {
     backgroundColor: '#16a34a',
@@ -86,5 +86,18 @@ export const styles = StyleSheet.create({
     color: '#94a3b8',
     marginTop: 12,
     fontSize: 14,
+  },
+  errorCard: {
+    width: '100%',
+    backgroundColor: '#fef2f2',
+    borderColor: '#fecaca',
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
+  errorText: {
+    color: '#b91c1c',
+    fontSize: 13,
   },
 });
