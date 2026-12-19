@@ -1,24 +1,34 @@
+export type TipoNutriente = 'macro' | 'micro';
+
 export interface NutrienteDB {
   id: number;
   nombre: string;
+  tipo: TipoNutriente;
+}
+
+export interface AlimentoNutriente {
+  nutrienteId: number;
+  nombre: string;
+  tipo: TipoNutriente;
+  gramos: number;
 }
 
 export interface AlimentoDB {
   id: number;
   nombre: string;
-  calorias: number; // Calorías por 1 unidad/porción base
-  nutrientes: NutrienteDB[];
+  calorias: number;
+  nutrientes: AlimentoNutriente[];
 }
 
 export type AlimentoInput = {
   nombre: string;
   calorias: number;
-  nutrientesIds: number[];
+  nutrientes: AlimentoNutriente[];
 };
 
 export interface PlatoAlimentoInput {
   alimentoId: number;
-  cantidad: number; // Ej: 2 (bananas), 1.5, etc.
+  cantidad: number;
 }
 
 export interface PlatoDB {

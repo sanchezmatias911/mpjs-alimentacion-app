@@ -1,6 +1,11 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
-import { AlimentoDB, AlimentoInput } from '@/types/databaseTypes/alimentacion.types';
+import {
+  AlimentoDB,
+  AlimentoInput,
+  AlimentoNutriente,
+  TipoNutriente,
+} from '@/types/databaseTypes/alimentacion.types';
 import { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -15,119 +20,192 @@ export const AlimentoForm = ({
   onGuardar,
   onCancelarEdicion,
 }: AlimentoFormProps) => {
-  const { nutrientes: catalogoNutrientes, agregarNutriente } = useAlimentacion();
+  const { agregarNutriente } = useAlimentacion();
 
   const [nombre, setNombre] = useState('');
-  const [cantidad, setCantidad] = useState('');
-  const [peso, setPeso] = useState('');
   const [calorias, setCalorias] = useState('');
-  const [nutrientesIds, setNutrientesIds] = useState<number[]>([]);
-  const [nuevoNutriente, setNuevoNutriente] = useState('');
+  const [nutrientes, setNutrientes] = useState<AlimentoNutriente[]>([]);
+
+  // Campos para agregar un macro/micro
+  const [tipo, setTipo] = useState<TipoNutriente>('macro');
+  const [nutrienteNombre, setNutrienteNombre] = useState('');
+  const [nutrienteGramos, setNutrienteGramos] = useState('');
 
   useEffect(() => {
-  if (alimentoAEditar) {
-    setNombre(alimentoAEditar.nombre);
-    setCalorias(alimentoAEditar.calorias.toString());
-    setNutrientesIds((alimentoAEditar.nutrientes ?? []).map((n) => n.id));
-  } else {
-    limpiarCampos();
-  }
-}, [alimentoAEditar]);
+    if (alimentoAEditar) {
+      setNombre(alimentoAEditar.nombre);
+      setCalorias(alimentoAEditar.calorias.toString());
+      setNutrientes(alimentoAEditar.nutrientes ?? []);
+    } else {
+      limpiarCampos();
+    }
+  }, [alimentoAEditar]);
 
   const limpiarCampos = () => {
     setNombre('');
-    setCantidad('');
-    setPeso('');
     setCalorias('');
-    setNutrientesIds([]);
-    setNuevoNutriente('');
+    setNutrientes([]);
+    setNutrienteNombre('');
+    setNutrienteGramos('');
   };
 
-  const toggleNutriente = (id: number) => {
-    setNutrientesIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+  const handleAgregarNutriente = async () => {
+    const nLimpio = nutrienteNombre.trim();
+    const gramos = Number(nutrienteGramos);
+    if (!nLimpio || isNaN(gramos) || gramos <= 0) return;
+
+    const nutrienteId = await agregarNutriente(nLimpio, tipo);
+
+    setNutrientes((prev) => {
+      const existe = prev.some((item) => item.nutrienteId === nutrienteId);
+      const nuevo: AlimentoNutriente = {
+        nutrienteId,
+        nombre: nLimpio,
+        tipo,
+        gramos,
+      };
+      if (existe) {
+        return prev.map((item) => (item.nutrienteId === nutrienteId ? nuevo : item));
+      }
+      return [...prev, nuevo];
+    });
+
+    setNutrienteNombre('');
+    setNutrienteGramos('');
   };
 
-  const handleCrearNutriente = async () => {
-    if (!nuevoNutriente.trim()) return;
-    const id = await agregarNutriente(nuevoNutriente.trim());
-    setNutrientesIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
-    setNuevoNutriente('');
+  const quitarNutriente = (nutrienteId: number) => {
+    setNutrientes((prev) => prev.filter((item) => item.nutrienteId !== nutrienteId));
   };
 
   const handleGuardar = () => {
-  if (!nombre.trim()) return;
-  onGuardar({
-    nombre: nombre.trim(),
-    calorias: Number(calorias) || 0,
-    nutrientesIds,
-  });
-  limpiarCampos();
-};
+    if (!nombre.trim()) return;
+    onGuardar({
+      nombre: nombre.trim(),
+      calorias: Number(calorias) || 0,
+      nutrientes,
+    });
+    limpiarCampos();
+  };
+
+  const macros = nutrientes.filter((n) => n.tipo === 'macro');
+  const micros = nutrientes.filter((n) => n.tipo === 'micro');
 
   return (
     <View style={{ gap: 10, marginBottom: 18 }}>
       <TextInput
         style={styles.input}
-        placeholder="Nombre del alimento (ej: Pollo)"
+        placeholder="Nombre del alimento (ej: Banana)"
         value={nombre}
         onChangeText={setNombre}
       />
 
-      <View style={{ flexDirection: 'row', gap: 8 }}>
-        <TextInput
-          style={[styles.input, { flex: 1 }]}
-          placeholder="Cantidad (ej: 2 pechugas)"
-          value={cantidad}
-          onChangeText={setCantidad}
-        />
-        <TextInput
-          style={[styles.input, { flex: 1 }]}
-          placeholder="Peso (ej: 200g)"
-          value={peso}
-          onChangeText={setPeso}
-        />
-      </View>
-
       <TextInput
         style={styles.input}
-        placeholder="Calorías (ej: 330)"
+        placeholder="Calorías (ej: 89)"
         keyboardType="numeric"
         value={calorias}
         onChangeText={setCalorias}
       />
 
-      <View style={{ gap: 8 }}>
-        <Text style={styles.subLabel}>Nutrientes que aporta</Text>
+      <View
+        style={{
+          gap: 8,
+          padding: 10,
+          borderWidth: 1,
+          borderColor: '#cbd5e1',
+          borderRadius: 10,
+        }}
+      >
+        <Text style={styles.subLabel}>Agregar Macro / Micronutriente</Text>
+
+        {/* Selector Macro / Micro */}
         <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TouchableOpacity
+            style={[styles.chip, tipo === 'macro' && styles.chipSelected]}
+            onPress={() => setTipo('macro')}
+          >
+            <Text style={[styles.chipText, tipo === 'macro' && styles.chipTextSelected]}>
+              Macronutriente
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.chip, tipo === 'micro' && styles.chipSelected]}
+            onPress={() => setTipo('micro')}
+          >
+            <Text style={[styles.chipText, tipo === 'micro' && styles.chipTextSelected]}>
+              Micronutriente
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <TextInput
+            style={[styles.input, { flex: 2 }]}
+            placeholder={tipo === 'macro' ? 'Ej: Proteína' : 'Ej: Potasio'}
+            value={nutrienteNombre}
+            onChangeText={setNutrienteNombre}
+          />
           <TextInput
             style={[styles.input, { flex: 1 }]}
-            placeholder="Agregar nutriente (ej: Proteína)"
-            value={nuevoNutriente}
-            onChangeText={setNuevoNutriente}
+            placeholder="Gramos"
+            keyboardType="numeric"
+            value={nutrienteGramos}
+            onChangeText={setNutrienteGramos}
           />
-          <TouchableOpacity style={styles.primaryBtn} onPress={handleCrearNutriente}>
+          <TouchableOpacity style={styles.primaryBtn} onPress={handleAgregarNutriente}>
             <Text style={styles.primaryBtnText}>+</Text>
           </TouchableOpacity>
         </View>
 
-        {catalogoNutrientes.length > 0 && (
-          <View style={styles.chipsContainer}>
-            {catalogoNutrientes.map((n) => {
-              const selected = nutrientesIds.includes(n.id);
-              return (
-                <TouchableOpacity
-                  key={n.id}
-                  style={[styles.chip, selected && styles.chipSelected]}
-                  onPress={() => toggleNutriente(n.id)}
-                >
-                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                    {n.nombre}
-                  </Text>
+        {/* Lista visible de nutrientes agregados */}
+        {macros.length === 0 && micros.length === 0 && (
+          <Text style={styles.emptyText}>Aún no agregaste nutrientes.</Text>
+        )}
+
+        {macros.length > 0 && (
+          <View style={{ gap: 4 }}>
+            <Text style={styles.subLabel}>Macronutrientes agregados:</Text>
+            {macros.map((n) => (
+              <View
+                key={n.nutrienteId}
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  paddingVertical: 2,
+                }}
+              >
+                <Text style={styles.cardSubtitle}>
+                  • {n.nombre}: {n.gramos} g
+                </Text>
+                <TouchableOpacity onPress={() => quitarNutriente(n.nutrienteId)}>
+                  <Text style={styles.deleteText}>Quitar</Text>
                 </TouchableOpacity>
-              );
-            })}
+              </View>
+            ))}
+          </View>
+        )}
+
+        {micros.length > 0 && (
+          <View style={{ gap: 4 }}>
+            <Text style={styles.subLabel}>Micronutrientes agregados:</Text>
+            {micros.map((n) => (
+              <View
+                key={n.nutrienteId}
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  paddingVertical: 2,
+                }}
+              >
+                <Text style={styles.cardSubtitle}>
+                  • {n.nombre}: {n.gramos} g
+                </Text>
+                <TouchableOpacity onPress={() => quitarNutriente(n.nutrienteId)}>
+                  <Text style={styles.deleteText}>Quitar</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
           </View>
         )}
       </View>
@@ -142,17 +220,15 @@ export const AlimentoForm = ({
           </Text>
         </TouchableOpacity>
 
-        {alimentoAEditar && (
-          <TouchableOpacity
-            style={[styles.primaryBtn, { backgroundColor: '#64748b', paddingVertical: 12 }]}
-            onPress={() => {
-              limpiarCampos();
-              onCancelarEdicion();
-            }}
-          >
-            <Text style={styles.primaryBtnText}>Cancelar</Text>
-          </TouchableOpacity>
-        )}
+        <TouchableOpacity
+          style={[styles.primaryBtn, { backgroundColor: '#64748b', paddingVertical: 12 }]}
+          onPress={() => {
+            limpiarCampos();
+            onCancelarEdicion();
+          }}
+        >
+          <Text style={styles.primaryBtnText}>Cancelar</Text>
+        </TouchableOpacity>
       </View>
     </View>
   );

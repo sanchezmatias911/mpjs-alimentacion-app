@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import ComerIcon from '../../assets/ComerIcon.svg';
 import ComidasIcon from '../../assets/ComidasIcon.svg';
 import UsuarioIcon from '../../assets/UsuarioIcon.svg';
 
@@ -21,6 +22,15 @@ export default function TabsLayout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="comer"
+        options={{
+        title: 'Comer',
+        tabBarIcon: ({ color, size }) => (
+            <ComerIcon width={size} height={size} />
+        ),
+  }}
+/>
     
       <Tabs.Screen
         name="alimentacion"

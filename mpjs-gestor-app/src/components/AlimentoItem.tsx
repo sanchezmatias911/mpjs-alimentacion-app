@@ -17,28 +17,22 @@ export const AlimentoItem = ({ item, onEditar, onEliminar }: AlimentoItemProps) 
   };
 
   return (
-  <View style={styles.card}>
-    <View style={{ flex: 1 }}>
-      <Text style={styles.cardTitle}>{item.nombre}</Text>
-      <Text style={styles.cardSubtitle}>🔥 {item.calorias} kcal</Text>
+    <View style={styles.card}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.cardTitle}>{item.nombre}</Text>
+        <Text style={styles.cardSubtitle}>🔥 {item.calorias} kcal</Text>
+      </View>
 
-      {item.nutrientes && item.nutrientes.length > 0 && (
-        <Text style={styles.cardSubtitle}>
-          Nutrientes: {item.nutrientes.map((n) => n.nombre).join(', ')}
-        </Text>
-      )}
+      <View style={styles.cardActions}>
+        <TouchableOpacity onPress={() => onEditar(item)}>
+          <Text style={styles.editText}>Editar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={confirmarEliminacion}>
+          <Text style={styles.deleteText}>Eliminar</Text>
+        </TouchableOpacity>
+      </View>
     </View>
-
-    <View style={styles.cardActions}>
-      <TouchableOpacity onPress={() => onEditar(item)}>
-        <Text style={styles.editText}>Editar</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={confirmarEliminacion}>
-        <Text style={styles.deleteText}>Eliminar</Text>
-      </TouchableOpacity>
-    </View>
-  </View>
-);
+  );
 };
 
 export default AlimentoItem;

@@ -24,15 +24,17 @@ export async function initDatabase() {
 
     CREATE TABLE IF NOT EXISTS nutrientes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      nombre TEXT NOT NULL UNIQUE
-    );
+      nombre TEXT NOT NULL UNIQUE,
+      tipo TEXT NOT NULL DEFAULT 'macro'
+   );
 
     CREATE TABLE IF NOT EXISTS alimento_nutrientes (
-      alimento_id INTEGER NOT NULL,
-      nutriente_id INTEGER NOT NULL,
-      PRIMARY KEY (alimento_id, nutriente_id),
-      FOREIGN KEY (alimento_id) REFERENCES alimentos(id) ON DELETE CASCADE,
-      FOREIGN KEY (nutriente_id) REFERENCES nutrientes(id) ON DELETE CASCADE
+       alimento_id INTEGER NOT NULL,
+       nutriente_id INTEGER NOT NULL,
+       gramos REAL NOT NULL DEFAULT 0,
+       PRIMARY KEY (alimento_id, nutriente_id),
+       FOREIGN KEY (alimento_id) REFERENCES alimentos(id) ON DELETE CASCADE,
+       FOREIGN KEY (nutriente_id) REFERENCES nutrientes(id) ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS platos (
@@ -63,4 +65,6 @@ export async function initDatabase() {
   try { await db.execAsync("ALTER TABLE alimentos ADD COLUMN peso TEXT NOT NULL DEFAULT '';"); } catch {}
   try { await db.execAsync("ALTER TABLE alimentos ADD COLUMN calorias INTEGER NOT NULL DEFAULT 0;"); } catch {}
   try { await db.execAsync('ALTER TABLE plato_alimentos ADD COLUMN cantidad REAL NOT NULL DEFAULT 1;'); } catch {}
+  try { await db.execAsync("ALTER TABLE nutrientes ADD COLUMN tipo TEXT NOT NULL DEFAULT 'macro';"); } catch {}
+  try { await db.execAsync('ALTER TABLE alimento_nutrientes ADD COLUMN gramos REAL NOT NULL DEFAULT 0;'); } catch {}
 }

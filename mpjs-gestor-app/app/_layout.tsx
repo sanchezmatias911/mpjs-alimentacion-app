@@ -5,7 +5,8 @@ export default function RootLayout() {
   return (
     <AlimentacionProvider>
       <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)"        options={{ headerShown: false }} />
+        <Stack.Screen name="alimento-form" options={{ title: 'Alimento', headerBackTitle: 'Volver' }}/>
       </Stack>
     </AlimentacionProvider>
   );

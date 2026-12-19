@@ -1,36 +1,38 @@
 import {
   AlimentoDB,
   AlimentoInput,
+  AlimentoNutriente,
   NutrienteDB,
-  PlatoAlimentoInput, // <-- 1. Importa este tipo nuevo
+  PlatoAlimentoInput,
   PlatoDB,
   RegistroComidaDB,
+  TipoNutriente,
 } from '@/types/databaseTypes/alimentacion.types';
 import { getDb } from './db';
 
 // --- NUTRIENTES (sin cambios) ---
 export async function getNutrientes(): Promise<NutrienteDB[]> {
   const db = await getDb();
-  return db.getAllAsync<NutrienteDB>('SELECT id, nombre FROM nutrientes ORDER BY nombre ASC');
+  return db.getAllAsync<NutrienteDB>('SELECT id, nombre, tipo FROM nutrientes ORDER BY nombre ASC');
 }
 
-export async function insertNutriente(nombre: string): Promise<number> {
+export async function insertNutriente(nombre: string, tipo: TipoNutriente): Promise<number> {
   const db = await getDb();
   const limpio = nombre.trim();
   const result = await db.runAsync(
-    'INSERT OR IGNORE INTO nutrientes (nombre) VALUES (?)',
-    [limpio]
+    'INSERT OR IGNORE INTO nutrientes (nombre, tipo) VALUES (?, ?)',
+    [limpio, tipo]
   );
   if (result.lastInsertRowId) return result.lastInsertRowId;
 
   const existente = await db.getFirstAsync<NutrienteDB>(
-    'SELECT id, nombre FROM nutrientes WHERE nombre = ?',
+    'SELECT id, nombre, tipo FROM nutrientes WHERE nombre = ?',
     [limpio]
   );
   return existente!.id;
 }
 
-// --- ALIMENTOS (CAMBIADO: sin cantidad ni peso) ---
+// --- ALIMENTOS ---
 export async function getAlimentos(): Promise<AlimentoDB[]> {
   const db = await getDb();
   const alimentos = await db.getAllAsync<Omit<AlimentoDB, 'nutrientes'>>(
@@ -39,12 +41,12 @@ export async function getAlimentos(): Promise<AlimentoDB[]> {
 
   const result: AlimentoDB[] = [];
   for (const a of alimentos) {
-    const nutrientes = await db.getAllAsync<NutrienteDB>(
-      `SELECT n.id, n.nombre
+    const nutrientes = await db.getAllAsync<AlimentoNutriente>(
+      `SELECT n.id AS nutrienteId, n.nombre, n.tipo, an.gramos
        FROM alimento_nutrientes an
        JOIN nutrientes n ON n.id = an.nutriente_id
        WHERE an.alimento_id = ?
-       ORDER BY n.nombre ASC`,
+       ORDER BY n.tipo ASC, n.nombre ASC`,
       [a.id]
     );
     result.push({ ...a, nutrientes });
@@ -60,10 +62,10 @@ export async function insertAlimento(alimento: AlimentoInput): Promise<void> {
   );
   const alimentoId = res.lastInsertRowId;
 
-  for (const nutrienteId of alimento.nutrientesIds) {
+  for (const n of alimento.nutrientes) {
     await db.runAsync(
-      'INSERT OR IGNORE INTO alimento_nutrientes (alimento_id, nutriente_id) VALUES (?, ?)',
-      [alimentoId, nutrienteId]
+      'INSERT OR REPLACE INTO alimento_nutrientes (alimento_id, nutriente_id, gramos) VALUES (?, ?, ?)',
+      [alimentoId, n.nutrienteId, n.gramos]
     );
   }
 }
@@ -75,10 +77,10 @@ export async function updateAlimento(id: number, alimento: AlimentoInput): Promi
     [alimento.nombre, alimento.calorias, id]
   );
   await db.runAsync('DELETE FROM alimento_nutrientes WHERE alimento_id = ?', [id]);
-  for (const nutrienteId of alimento.nutrientesIds) {
+  for (const n of alimento.nutrientes) {
     await db.runAsync(
-      'INSERT OR IGNORE INTO alimento_nutrientes (alimento_id, nutriente_id) VALUES (?, ?)',
-      [id, nutrienteId]
+      'INSERT OR REPLACE INTO alimento_nutrientes (alimento_id, nutriente_id, gramos) VALUES (?, ?, ?)',
+      [id, n.nutrienteId, n.gramos]
     );
   }
 }

@@ -129,13 +129,31 @@ export const PlatosSection = () => {
             0
           );
 
-          const nutrientesUnicos = Array.from(
-            new Set(
-              detalleAlimentos.flatMap((x) =>
-                (x.alimento.nutrientes ?? []).map((n) => n.nombre)
-              )
-            )
-          );
+          // Sumar macro y micronutrientes multiplicando por la cantidad
+          const resumen = new Map<
+            number,
+            { nombre: string; tipo: 'macro' | 'micro'; total: number }
+          >();
+
+          for (const { alimento, cantidad } of detalleAlimentos) {
+            for (const n of alimento.nutrientes ?? []) {
+              const aporte = n.gramos * cantidad;
+              const actual = resumen.get(n.nutrienteId);
+              if (actual) {
+                actual.total += aporte;
+              } else {
+                resumen.set(n.nutrienteId, {
+                  nombre: n.nombre,
+                  tipo: n.tipo,
+                  total: aporte,
+                });
+              }
+            }
+          }
+
+          const listaNutrientes = Array.from(resumen.values());
+          const macrosPlato = listaNutrientes.filter((n) => n.tipo === 'macro');
+          const microsPlato = listaNutrientes.filter((n) => n.tipo === 'micro');
 
           return (
             <View key={plato.id} style={styles.card}>
@@ -145,9 +163,14 @@ export const PlatosSection = () => {
                   {textoAlimentos || 'Sin alimentos asignados'}
                 </Text>
                 <Text style={styles.cardSubtitle}>🔥 Total: {totalCalorias} kcal</Text>
-                {nutrientesUnicos.length > 0 && (
+                {macrosPlato.length > 0 && (
                   <Text style={styles.cardSubtitle}>
-                    Nutrientes: {nutrientesUnicos.join(', ')}
+                    Macros: {macrosPlato.map((n) => `${n.nombre} ${n.total.toFixed(1)}g`).join(', ')}
+                  </Text>
+                )}
+                {microsPlato.length > 0 && (
+                  <Text style={styles.cardSubtitle}>
+                    Micros: {microsPlato.map((n) => `${n.nombre} ${n.total.toFixed(2)}g`).join(', ')}
                   </Text>
                 )}
               </View>

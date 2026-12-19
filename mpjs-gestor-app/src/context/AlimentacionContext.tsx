@@ -20,6 +20,7 @@ import {
   PlatoAlimentoInput,
   PlatoDB,
   RegistroComidaDB,
+  TipoNutriente,
 } from '@/types/databaseTypes/alimentacion.types';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
@@ -28,7 +29,7 @@ interface AlimentacionContextType {
   nutrientes: NutrienteDB[];
   platos: PlatoDB[];
   historial: RegistroComidaDB[];
-  agregarNutriente: (nombre: string) => Promise<number>;
+  agregarNutriente: (nombre: string, tipo: TipoNutriente) => Promise<number>;
   agregarAlimento: (alimento: AlimentoInput) => Promise<void>;
   editarAlimento: (id: number, alimento: AlimentoInput) => Promise<void>;
   eliminarAlimento: (id: number) => Promise<void>;
@@ -62,8 +63,8 @@ export function AlimentacionProvider({ children }: { children: React.ReactNode }
   }, []);
 
   // --- NUTRIENTES ---
- const agregarNutriente = async (nombre: string) => {
-  const id = await insertNutriente(nombre);
+const agregarNutriente = async (nombre: string, tipo: TipoNutriente) => {
+  const id = await insertNutriente(nombre, tipo);
   setNutrientes(await getNutrientes());
   return id;
 };
