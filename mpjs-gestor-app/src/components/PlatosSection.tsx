@@ -1,5 +1,6 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
+import { PlatoAlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
 
@@ -7,12 +8,27 @@ export const PlatosSection = () => {
   const { alimentos, platos, agregarPlato, editarPlato, eliminarPlato } = useAlimentacion();
 
   const [nombrePlato, setNombrePlato] = useState('');
-  const [alimentosSeleccionados, setAlimentosSeleccionados] = useState<number[]>([]);
+  const [alimentosSeleccionados, setAlimentosSeleccionados] = useState<PlatoAlimentoInput[]>([]);
   const [editandoPlatoId, setEditandoPlatoId] = useState<number | null>(null);
 
-  const toggleAlimentoEnPlato = (id: number) => {
+  const toggleAlimentoEnPlato = (alimentoId: number) => {
+    setAlimentosSeleccionados((prev) => {
+      const existe = prev.some((item) => item.alimentoId === alimentoId);
+      if (existe) {
+        return prev.filter((item) => item.alimentoId !== alimentoId);
+      }
+      return [...prev, { alimentoId, cantidad: 1 }];
+    });
+  };
+
+  const cambiarCantidad = (alimentoId: number, texto: string) => {
+    const valor = Number(texto);
     setAlimentosSeleccionados((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.map((item) =>
+        item.alimentoId === alimentoId
+          ? { ...item, cantidad: isNaN(valor) ? 0 : valor }
+          : item
+      )
     );
   };
 
@@ -50,7 +66,7 @@ export const PlatosSection = () => {
           <Text style={styles.emptyText}>Primero agrega alimentos en la sección 1.</Text>
         ) : (
           alimentos.map((a) => {
-            const selected = alimentosSeleccionados.includes(a.id);
+            const selected = alimentosSeleccionados.some((item) => item.alimentoId === a.id);
             return (
               <TouchableOpacity
                 key={a.id}
@@ -58,7 +74,7 @@ export const PlatosSection = () => {
                 onPress={() => toggleAlimentoEnPlato(a.id)}
               >
                 <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-                  {a.nombre}
+                  {a.nombre} ({a.calorias} kcal)
                 </Text>
               </TouchableOpacity>
             );
@@ -66,66 +82,81 @@ export const PlatosSection = () => {
         )}
       </View>
 
+      {/* Inputs de cantidad para cada alimento seleccionado */}
+      {alimentosSeleccionados.length > 0 && (
+        <View style={{ gap: 8, marginBottom: 16 }}>
+          {alimentosSeleccionados.map((item) => {
+            const info = alimentos.find((a) => a.id === item.alimentoId);
+            if (!info) return null;
+            return (
+              <View
+                key={item.alimentoId}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}
+              >
+                <Text style={[styles.cardSubtitle, { flex: 1 }]}>
+                  {info.nombre} ({info.calorias * item.cantidad} kcal)
+                </Text>
+                <TextInput
+                  style={[styles.input, { width: 80, textAlign: 'center' }]}
+                  keyboardType="numeric"
+                  placeholder="Cant."
+                  value={item.cantidad.toString()}
+                  onChangeText={(texto) => cambiarCantidad(item.alimentoId, texto)}
+                />
+              </View>
+            );
+          })}
+        </View>
+      )}
+
       {platos.length === 0 ? (
         <Text style={styles.emptyText}>Aún no creaste platos.</Text>
       ) : (
         platos.map((plato) => {
-          const alimentosDelPlato = plato.alimentosIds
-            .map((id) => alimentos.find((a) => a.id === id))
-            .filter((a) => a !== undefined);
+          const detalleAlimentos = plato.alimentos
+            .map((item) => {
+              const alimento = alimentos.find((a) => a.id === item.alimentoId);
+              return alimento ? { alimento, cantidad: item.cantidad } : null;
+            })
+            .filter((x) => x !== null);
 
-          const nombresAlimentos = alimentosDelPlato
-            .map((a) => a.nombre)
+          const textoAlimentos = detalleAlimentos
+            .map((x) => `${x.cantidad}x ${x.alimento.nombre}`)
             .join(', ');
 
-          const totalCalorias = alimentosDelPlato.reduce(
-            (sum, a) => sum + (a.calorias ?? 0),
+          const totalCalorias = detalleAlimentos.reduce(
+            (sum, x) => sum + (x.alimento.calorias ?? 0) * x.cantidad,
             0
           );
 
-          // Agrupar y sumar cada nutriente por su ID
-          const resumenNutrientes = new Map<
-            number,
-            { nombre: string; unidad: string; total: number }
-          >();
-
-          for (const alimento of alimentosDelPlato) {
-            for (const n of alimento.nutrientes ?? []) {
-              const actual = resumenNutrientes.get(n.nutrienteId);
-              if (actual) {
-                actual.total += n.cantidad;
-              } else {
-                resumenNutrientes.set(n.nutrienteId, {
-                  nombre: n.nombre ?? 'Nutriente',
-                  unidad: n.unidad ?? 'g',
-                  total: n.cantidad,
-                });
-              }
-            }
-          }
-
-          const listaNutrientes = Array.from(resumenNutrientes.values());
+          const nutrientesUnicos = Array.from(
+            new Set(
+              detalleAlimentos.flatMap((x) =>
+                (x.alimento.nutrientes ?? []).map((n) => n.nombre)
+              )
+            )
+          );
 
           return (
             <View key={plato.id} style={styles.card}>
               <View style={{ flex: 1 }}>
                 <Text style={styles.cardTitle}>{plato.nombre}</Text>
                 <Text style={styles.cardSubtitle}>
-                  {nombresAlimentos || 'Sin alimentos asignados'}
+                  {textoAlimentos || 'Sin alimentos asignados'}
                 </Text>
                 <Text style={styles.cardSubtitle}>🔥 Total: {totalCalorias} kcal</Text>
-                {listaNutrientes.map((n) => (
-                  <Text key={n.nombre} style={styles.cardSubtitle}>
-                    • {n.nombre}: {n.total} {n.unidad}
+                {nutrientesUnicos.length > 0 && (
+                  <Text style={styles.cardSubtitle}>
+                    Nutrientes: {nutrientesUnicos.join(', ')}
                   </Text>
-                ))}
+                )}
               </View>
               <View style={styles.cardActions}>
                 <TouchableOpacity
                   onPress={() => {
                     setEditandoPlatoId(plato.id);
                     setNombrePlato(plato.nombre);
-                    setAlimentosSeleccionados(plato.alimentosIds);
+                    setAlimentosSeleccionados(plato.alimentos);
                   }}
                 >
                   <Text style={styles.editText}>Editar</Text>

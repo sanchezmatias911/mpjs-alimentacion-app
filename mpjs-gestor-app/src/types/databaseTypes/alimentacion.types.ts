@@ -1,30 +1,30 @@
 export interface NutrienteDB {
   id: number;
-  nombre: string; 
-  unidad: string; 
-}
-
-export interface AlimentoNutriente {
-  nutrienteId: number;
-  nombre?: string;
-  unidad?: string;
-  cantidad: number; 
+  nombre: string;
 }
 
 export interface AlimentoDB {
   id: number;
   nombre: string;
-  cantidad: string; 
-  calorias: number;
-  nutrientes: AlimentoNutriente[];
+  calorias: number; // Calorías por 1 unidad/porción base
+  nutrientes: NutrienteDB[];
 }
 
-export type AlimentoInput = Omit<AlimentoDB, 'id'>;
+export type AlimentoInput = {
+  nombre: string;
+  calorias: number;
+  nutrientesIds: number[];
+};
+
+export interface PlatoAlimentoInput {
+  alimentoId: number;
+  cantidad: number; // Ej: 2 (bananas), 1.5, etc.
+}
 
 export interface PlatoDB {
   id: number;
   nombre: string;
-  alimentosIds: number[];
+  alimentos: PlatoAlimentoInput[];
 }
 
 export interface RegistroComidaDB {

@@ -1,15 +1,8 @@
 import { useAlimentacion } from '@/context/AlimentacionContext';
 import { styles } from '@/styles/alimentacion.style/alimentacion.style';
-import {
-    AlimentoDB,
-    AlimentoInput,
-    AlimentoNutriente,
-} from '@/types/databaseTypes/alimentacion.types';
+import { AlimentoDB, AlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import NutrienteCatalogoForm from './NutrienteCatalogoForm';
-import NutrienteSelector from './NutrienteSelector';
-import NutrientesAsignadosList from './NutrientesAsignadosList';
 
 interface AlimentoFormProps {
   alimentoAEditar: AlimentoDB | null;
@@ -26,57 +19,52 @@ export const AlimentoForm = ({
 
   const [nombre, setNombre] = useState('');
   const [cantidad, setCantidad] = useState('');
+  const [peso, setPeso] = useState('');
   const [calorias, setCalorias] = useState('');
-  const [nutrientesSeleccionados, setNutrientesSeleccionados] = useState<AlimentoNutriente[]>([]);
-  const [nutrienteActivoId, setNutrienteActivoId] = useState<number | null>(null);
+  const [nutrientesIds, setNutrientesIds] = useState<number[]>([]);
+  const [nuevoNutriente, setNuevoNutriente] = useState('');
 
   useEffect(() => {
-    if (alimentoAEditar) {
-      setNombre(alimentoAEditar.nombre);
-      setCantidad(alimentoAEditar.cantidad);
-      setCalorias(alimentoAEditar.calorias.toString());
-      setNutrientesSeleccionados(alimentoAEditar.nutrientes ?? []);
-    } else {
-      limpiarCampos();
-    }
-  }, [alimentoAEditar]);
+  if (alimentoAEditar) {
+    setNombre(alimentoAEditar.nombre);
+    setCalorias(alimentoAEditar.calorias.toString());
+    setNutrientesIds((alimentoAEditar.nutrientes ?? []).map((n) => n.id));
+  } else {
+    limpiarCampos();
+  }
+}, [alimentoAEditar]);
 
   const limpiarCampos = () => {
     setNombre('');
     setCantidad('');
+    setPeso('');
     setCalorias('');
-    setNutrientesSeleccionados([]);
-    setNutrienteActivoId(null);
+    setNutrientesIds([]);
+    setNuevoNutriente('');
   };
 
-  const handleSumarNutriente = (nuevo: AlimentoNutriente) => {
-    setNutrientesSeleccionados((prev) => {
-      const existe = prev.some((item) => item.nutrienteId === nuevo.nutrienteId);
-      if (existe) {
-        return prev.map((item) =>
-          item.nutrienteId === nuevo.nutrienteId ? nuevo : item
-        );
-      }
-      return [...prev, nuevo];
-    });
-  };
-
-  const handleQuitarNutriente = (nutrienteId: number) => {
-    setNutrientesSeleccionados((prev) =>
-      prev.filter((item) => item.nutrienteId !== nutrienteId)
+  const toggleNutriente = (id: number) => {
+    setNutrientesIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   };
 
-  const handleGuardar = () => {
-    if (!nombre.trim()) return;
-    onGuardar({
-      nombre: nombre.trim(),
-      cantidad: cantidad.trim(),
-      calorias: Number(calorias) || 0,
-      nutrientes: nutrientesSeleccionados,
-    });
-    limpiarCampos();
+  const handleCrearNutriente = async () => {
+    if (!nuevoNutriente.trim()) return;
+    const id = await agregarNutriente(nuevoNutriente.trim());
+    setNutrientesIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    setNuevoNutriente('');
   };
+
+  const handleGuardar = () => {
+  if (!nombre.trim()) return;
+  onGuardar({
+    nombre: nombre.trim(),
+    calorias: Number(calorias) || 0,
+    nutrientesIds,
+  });
+  limpiarCampos();
+};
 
   return (
     <View style={{ gap: 10, marginBottom: 18 }}>
@@ -86,49 +74,62 @@ export const AlimentoForm = ({
         value={nombre}
         onChangeText={setNombre}
       />
+
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <TextInput
           style={[styles.input, { flex: 1 }]}
-          placeholder="Cantidad (ej: 150g)"
+          placeholder="Cantidad (ej: 2 pechugas)"
           value={cantidad}
           onChangeText={setCantidad}
         />
         <TextInput
           style={[styles.input, { flex: 1 }]}
-          placeholder="Calorías (ej: 250)"
-          keyboardType="numeric"
-          value={calorias}
-          onChangeText={setCalorias}
+          placeholder="Peso (ej: 200g)"
+          value={peso}
+          onChangeText={setPeso}
         />
       </View>
 
-      <View
-        style={{
-          padding: 12,
-          borderRadius: 10,
-          borderWidth: 1,
-          borderColor: '#cbd5e1',
-          gap: 8,
-        }}
-      >
+      <TextInput
+        style={styles.input}
+        placeholder="Calorías (ej: 330)"
+        keyboardType="numeric"
+        value={calorias}
+        onChangeText={setCalorias}
+      />
+
+      <View style={{ gap: 8 }}>
         <Text style={styles.subLabel}>Nutrientes que aporta</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <TextInput
+            style={[styles.input, { flex: 1 }]}
+            placeholder="Agregar nutriente (ej: Proteína)"
+            value={nuevoNutriente}
+            onChangeText={setNuevoNutriente}
+          />
+          <TouchableOpacity style={styles.primaryBtn} onPress={handleCrearNutriente}>
+            <Text style={styles.primaryBtnText}>+</Text>
+          </TouchableOpacity>
+        </View>
 
-        <NutrienteCatalogoForm
-          onCrearNutriente={agregarNutriente}
-          onNutrienteCreado={setNutrienteActivoId}
-        />
-
-        <NutrienteSelector
-          catalogo={catalogoNutrientes}
-          nutrienteActivoId={nutrienteActivoId}
-          onSelectNutriente={setNutrienteActivoId}
-          onSumar={handleSumarNutriente}
-        />
-
-        <NutrientesAsignadosList
-          nutrientes={nutrientesSeleccionados}
-          onQuitar={handleQuitarNutriente}
-        />
+        {catalogoNutrientes.length > 0 && (
+          <View style={styles.chipsContainer}>
+            {catalogoNutrientes.map((n) => {
+              const selected = nutrientesIds.includes(n.id);
+              return (
+                <TouchableOpacity
+                  key={n.id}
+                  style={[styles.chip, selected && styles.chipSelected]}
+                  onPress={() => toggleNutriente(n.id)}
+                >
+                  <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
+                    {n.nombre}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
       </View>
 
       <View style={{ flexDirection: 'row', gap: 8 }}>

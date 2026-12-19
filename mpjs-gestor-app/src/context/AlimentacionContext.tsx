@@ -17,6 +17,7 @@ import {
   AlimentoDB,
   AlimentoInput,
   NutrienteDB,
+  PlatoAlimentoInput,
   PlatoDB,
   RegistroComidaDB,
 } from '@/types/databaseTypes/alimentacion.types';
@@ -27,12 +28,12 @@ interface AlimentacionContextType {
   nutrientes: NutrienteDB[];
   platos: PlatoDB[];
   historial: RegistroComidaDB[];
-  agregarNutriente: (nombre: string, unidad: string) => Promise<number>;
+  agregarNutriente: (nombre: string) => Promise<number>;
   agregarAlimento: (alimento: AlimentoInput) => Promise<void>;
   editarAlimento: (id: number, alimento: AlimentoInput) => Promise<void>;
   eliminarAlimento: (id: number) => Promise<void>;
-  agregarPlato: (nombre: string, alimentosIds: number[]) => Promise<void>;
-  editarPlato: (id: number, nombre: string, alimentosIds: number[]) => Promise<void>;
+  agregarPlato: (nombre: string, alimentos: PlatoAlimentoInput[]) => Promise<void>;
+  editarPlato: (id: number, nombre: string, alimentos: PlatoAlimentoInput[]) => Promise<void>;
   eliminarPlato: (id: number) => Promise<void>;
   registrarComida: (plato: PlatoDB) => Promise<void>;
 }
@@ -61,11 +62,11 @@ export function AlimentacionProvider({ children }: { children: React.ReactNode }
   }, []);
 
   // --- NUTRIENTES ---
-  const agregarNutriente = async (nombre: string, unidad: string) => {
-    const id = await insertNutriente(nombre, unidad);
-    setNutrientes(await getNutrientes());
-    return id;
-  };
+ const agregarNutriente = async (nombre: string) => {
+  const id = await insertNutriente(nombre);
+  setNutrientes(await getNutrientes());
+  return id;
+};
 
   // --- ALIMENTOS ---
   const agregarAlimento = async (alimento: AlimentoInput) => {
@@ -84,14 +85,14 @@ export function AlimentacionProvider({ children }: { children: React.ReactNode }
     setPlatos(await getPlatos());
   };
 
-  // --- PLATOS ---
-  const agregarPlato = async (nombre: string, alimentosIds: number[]) => {
-    await insertPlato(nombre, alimentosIds);
+ // --- PLATOS ---
+  const agregarPlato = async (nombre: string, alimentos: PlatoAlimentoInput[]) => {
+    await insertPlato(nombre, alimentos);
     setPlatos(await getPlatos());
   };
 
-  const editarPlato = async (id: number, nombre: string, alimentosIds: number[]) => {
-    await updatePlato(id, nombre, alimentosIds);
+  const editarPlato = async (id: number, nombre: string, alimentos: PlatoAlimentoInput[]) => {
+    await updatePlato(id, nombre, alimentos);
     setPlatos(await getPlatos());
   };
 

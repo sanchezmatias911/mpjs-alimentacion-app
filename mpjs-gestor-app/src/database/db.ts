@@ -18,21 +18,18 @@ export async function initDatabase() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       nombre TEXT NOT NULL,
       cantidad TEXT NOT NULL DEFAULT '',
+      peso TEXT NOT NULL DEFAULT '',
       calorias INTEGER NOT NULL DEFAULT 0
     );
 
-    -- Catálogo de nutrientes (ej: Proteína en g, Hierro en mg)
     CREATE TABLE IF NOT EXISTS nutrientes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      nombre TEXT NOT NULL UNIQUE,
-      unidad TEXT NOT NULL DEFAULT 'g'
+      nombre TEXT NOT NULL UNIQUE
     );
 
-    -- Relación: qué nutrientes aporta cada alimento y en qué cantidad
     CREATE TABLE IF NOT EXISTS alimento_nutrientes (
       alimento_id INTEGER NOT NULL,
       nutriente_id INTEGER NOT NULL,
-      cantidad REAL NOT NULL DEFAULT 0,
       PRIMARY KEY (alimento_id, nutriente_id),
       FOREIGN KEY (alimento_id) REFERENCES alimentos(id) ON DELETE CASCADE,
       FOREIGN KEY (nutriente_id) REFERENCES nutrientes(id) ON DELETE CASCADE
@@ -43,13 +40,14 @@ export async function initDatabase() {
       nombre TEXT NOT NULL
     );
 
-    CREATE TABLE IF NOT EXISTS plato_alimentos (
-      plato_id INTEGER NOT NULL,
-      alimento_id INTEGER NOT NULL,
-      PRIMARY KEY (plato_id, alimento_id),
-      FOREIGN KEY (plato_id) REFERENCES platos(id) ON DELETE CASCADE,
-      FOREIGN KEY (alimento_id) REFERENCES alimentos(id) ON DELETE CASCADE
-    );
+   CREATE TABLE IF NOT EXISTS plato_alimentos (
+  plato_id INTEGER NOT NULL,
+  alimento_id INTEGER NOT NULL,
+  cantidad REAL NOT NULL DEFAULT 1,
+  PRIMARY KEY (plato_id, alimento_id),
+  FOREIGN KEY (plato_id) REFERENCES platos(id) ON DELETE CASCADE,
+  FOREIGN KEY (alimento_id) REFERENCES alimentos(id) ON DELETE CASCADE
+);
 
     CREATE TABLE IF NOT EXISTS historial_comidas (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -59,4 +57,10 @@ export async function initDatabase() {
       FOREIGN KEY (plato_id) REFERENCES platos(id) ON DELETE SET NULL
     );
   `);
+
+  // Migraciones seguras para agregar columnas si la tabla ya existía
+  try { await db.execAsync("ALTER TABLE alimentos ADD COLUMN cantidad TEXT NOT NULL DEFAULT '';"); } catch {}
+  try { await db.execAsync("ALTER TABLE alimentos ADD COLUMN peso TEXT NOT NULL DEFAULT '';"); } catch {}
+  try { await db.execAsync("ALTER TABLE alimentos ADD COLUMN calorias INTEGER NOT NULL DEFAULT 0;"); } catch {}
+  try { await db.execAsync('ALTER TABLE plato_alimentos ADD COLUMN cantidad REAL NOT NULL DEFAULT 1;'); } catch {}
 }
