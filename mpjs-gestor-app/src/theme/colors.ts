@@ -1,43 +1,44 @@
 export const colors = {
-  // Superficies y fondos
-  background: '#F4F6FA',
-  surface: '#FFFFFF',
-  surfaceMuted: '#EEF1F6',
-  heroBackground: '#181B2C',
+  // Superficies y fondos (Dark Navy moderno)
+  background: '#0B1020',
+  surface: '#141B31',
+  surfaceElevated: '#1B2440',
+  surfaceMuted: '#0F1526',
+  heroBackground: '#1F1B52',
   heroSurface: 'rgba(255, 255, 255, 0.08)',
-  heroBorder: 'rgba(255, 255, 255, 0.12)',
+  heroBorder: 'rgba(124, 107, 255, 0.42)',
+  heroDivider: 'rgba(255, 255, 255, 0.12)',
 
   // Textos
-  textPrimary: '#111827',
-  textSecondary: '#4B5563',
-  textMuted: '#6B7280',
+  textPrimary: '#F8FAFC',
+  textSecondary: '#CBD5E1',
+  textMuted: '#8B98B8',
   textInverse: '#FFFFFF',
-  textInverseMuted: 'rgba(255, 255, 255, 0.72)',
+  textInverseMuted: 'rgba(241, 245, 249, 0.74)',
 
   // Bordes
-  border: '#E5E7EB',
-  borderStrong: '#D1D5DB',
+  border: '#243050',
+  borderStrong: '#33416B',
 
   // Acentos de marca
-  primary: '#5B50F6',
-  primaryPressed: '#4A3FE0',
-  primarySoft: '#EFEFFE',
+  primary: '#7C6BFF',
+  primaryPressed: '#6A56F5',
+  primarySoft: 'rgba(124, 107, 255, 0.18)',
 
   // Semánticos
-  calories: '#EA580C',
-  caloriesSoft: '#FFF4ED',
+  calories: '#FB923C',
+  caloriesSoft: 'rgba(251, 146, 60, 0.16)',
 
-  success: '#059669',
-  successSoft: '#ECFDF5',
+  success: '#10B981',
+  successText: '#34D399',
+  successSoft: 'rgba(16, 185, 129, 0.16)',
 
-  info: '#0284C7',
-  infoSoft: '#F0F9FF',
+  info: '#38BDF8',
+  infoSoft: 'rgba(56, 189, 248, 0.16)',
 
-  danger: '#DC2626',
-  dangerSoft: '#FEF2F2',
-  dangerBorder: '#FECACA',
-
-  neutralBtn: '#64748B',
+  danger: '#F87171',
+  dangerSoft: 'rgba(248, 113, 113, 0.14)',
+  dangerBorder: 'rgba(248, 113, 113, 0.36)',
 } as const;
 
 export const radius = {
@@ -50,24 +51,24 @@ export const radius = {
 
 export const shadows = {
   card: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+    elevation: 3,
   },
   hero: {
-    shadowColor: '#181B2C',
+    shadowColor: '#4F46E5',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.18,
-    shadowRadius: 18,
-    elevation: 6,
+    shadowOpacity: 0.28,
+    shadowRadius: 20,
+    elevation: 8,
   },
   subtle: {
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 1,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 2,
   },
 } as const;

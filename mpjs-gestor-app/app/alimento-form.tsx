@@ -1,10 +1,9 @@
-import { AlimentoForm } from '@/components';
+import { AlimentoForm, FormScrollView } from '@/components';
 import { useAlimentacion } from '@/context/AlimentacionContext';
-import { alimentacionStyles } from '@/styles';
 import { AlimentoInput } from '@/types/databaseTypes/alimentacion.types';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { Alert } from 'react-native';
 
 export default function AlimentoFormScreen() {
   const router = useRouter();
@@ -31,21 +30,13 @@ export default function AlimentoFormScreen() {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={alimentacionStyles.flexFill}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScrollView
-        contentContainerStyle={alimentacionStyles.alimentoFormScrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        <AlimentoForm
-          alimentoAEditar={alimentoAEditar}
-          onGuardar={handleGuardar}
-          onCancelarEdicion={() => router.back()}
-          guardando={guardando}
-        />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <FormScrollView>
+      <AlimentoForm
+        alimentoAEditar={alimentoAEditar}
+        onGuardar={handleGuardar}
+        onCancelarEdicion={() => router.back()}
+        guardando={guardando}
+      />
+    </FormScrollView>
   );
 }

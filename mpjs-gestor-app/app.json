@@ -5,9 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "mpjsgestorapp",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0B1020",
     "android": {
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "web": {
       "output": "server"
@@ -17,7 +19,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#0B1020"
         }
       ],
       "expo-sqlite"

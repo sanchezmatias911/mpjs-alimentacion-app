@@ -1,12 +1,16 @@
-import { tabsScreenOptions } from '@/styles';
+import { getTabsScreenOptions } from '@/styles';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ComerIcon from '../../assets/ComerIcon.svg';
 import ComidasIcon from '../../assets/ComidasIcon.svg';
 import UsuarioIcon from '../../assets/UsuarioIcon.svg';
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const screenOptions = getTabsScreenOptions(insets.bottom);
+
   return (
-    <Tabs screenOptions={tabsScreenOptions}>
+    <Tabs screenOptions={screenOptions}>
       <Tabs.Screen
         name="index"
         options={{

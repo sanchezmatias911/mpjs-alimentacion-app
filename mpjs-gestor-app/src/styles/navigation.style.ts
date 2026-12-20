@@ -3,29 +3,40 @@ import type { Stack, Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 
 export const rootStackScreenOptions: ComponentProps<typeof Stack>['screenOptions'] = {
-  headerStyle: { backgroundColor: colors.surface },
+  headerStyle: { backgroundColor: colors.surfaceMuted },
   headerTintColor: colors.primary,
   headerTitleStyle: { fontWeight: '700', color: colors.textPrimary },
   headerShadowVisible: false,
   contentStyle: { backgroundColor: colors.background },
 };
 
-export const tabsScreenOptions: ComponentProps<typeof Tabs>['screenOptions'] = {
-  tabBarActiveTintColor: colors.primary,
-  tabBarInactiveTintColor: colors.textMuted,
-  tabBarStyle: {
-    backgroundColor: colors.surface,
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    height: 62,
-    paddingBottom: 8,
-    paddingTop: 6,
-  },
-  tabBarLabelStyle: {
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  headerStyle: { backgroundColor: colors.surface },
-  headerTitleStyle: { fontWeight: '700', color: colors.textPrimary, fontSize: 18 },
-  headerShadowVisible: false,
-};
+/**
+ * Calcula las opciones de la barra de pestañas respetando el safe area inferior
+ * (barra de navegación o gestos de Android/iOS) para que nunca quede tapada.
+ */
+export function getTabsScreenOptions(
+  bottomInset: number
+): ComponentProps<typeof Tabs>['screenOptions'] {
+  const safePaddingBottom = Math.max(bottomInset, 10);
+  return {
+    tabBarActiveTintColor: colors.primary,
+    tabBarInactiveTintColor: colors.textMuted,
+    tabBarHideOnKeyboard: true,
+    tabBarStyle: {
+      backgroundColor: colors.surfaceMuted,
+      borderTopColor: colors.border,
+      borderTopWidth: 1,
+      height: 58 + safePaddingBottom,
+      paddingBottom: safePaddingBottom,
+      paddingTop: 8,
+    },
+    tabBarLabelStyle: {
+      fontSize: 12,
+      fontWeight: '600',
+    },
+    headerStyle: { backgroundColor: colors.surfaceMuted },
+    headerTitleStyle: { fontWeight: '700', color: colors.textPrimary, fontSize: 18 },
+    headerShadowVisible: false,
+    sceneStyle: { backgroundColor: colors.background },
+  };
+}

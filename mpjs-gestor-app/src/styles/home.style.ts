@@ -43,6 +43,8 @@ export const homeStyles = StyleSheet.create({
     width: '100%',
     backgroundColor: colors.heroBackground,
     borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: colors.heroBorder,
     padding: 22,
     marginBottom: 24,
     ...shadows.hero,
@@ -91,7 +93,7 @@ export const homeStyles = StyleSheet.create({
   },
   heroDivider: {
     height: 1,
-    backgroundColor: colors.heroBorder,
+    backgroundColor: colors.heroDivider,
     marginBottom: 14,
   },
   heroMetaRow: {
@@ -201,7 +203,7 @@ export const homeStyles = StyleSheet.create({
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderColor: colors.borderStrong,
-    backgroundColor: 'rgba(255, 255, 255, 0.5)',
+    backgroundColor: colors.surfaceMuted,
     paddingVertical: 14,
     paddingHorizontal: 16,
     alignItems: 'center',

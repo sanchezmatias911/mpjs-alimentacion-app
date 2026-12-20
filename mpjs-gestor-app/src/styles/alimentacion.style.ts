@@ -30,13 +30,6 @@ export const alimentacionStyles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 28,
   },
-  formScrollContent: {
-    padding: 16,
-    gap: 12,
-  },
-  alimentoFormScrollContent: {
-    padding: 16,
-  },
   alimentoFormContainer: {
     gap: 10,
     marginBottom: 18,
@@ -65,7 +58,7 @@ export const alimentacionStyles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   segmentActive: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
     ...shadows.subtle,
   },
   segmentText: {
@@ -74,14 +67,14 @@ export const alimentacionStyles = StyleSheet.create({
     fontSize: 13,
   },
   segmentTextActive: {
-    color: colors.primary,
+    color: colors.textPrimary,
     fontWeight: '700',
   },
 
   // --- Inputs y formularios ---
   input: {
     flex: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceMuted,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.md,
@@ -170,7 +163,7 @@ export const alimentacionStyles = StyleSheet.create({
     fontSize: 14,
   },
   secondaryBtn: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
     borderWidth: 1,
     borderColor: colors.borderStrong,
     justifyContent: 'center',
@@ -179,7 +172,7 @@ export const alimentacionStyles = StyleSheet.create({
     borderRadius: radius.md,
   },
   secondaryBtnText: {
-    color: colors.textSecondary,
+    color: colors.textPrimary,
     fontWeight: '600',
     fontSize: 14,
   },
@@ -212,7 +205,7 @@ export const alimentacionStyles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
   },
   chipSelected: {
     backgroundColor: colors.primarySoft,

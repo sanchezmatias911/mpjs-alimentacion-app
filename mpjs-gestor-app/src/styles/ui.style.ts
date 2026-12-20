@@ -44,3 +44,19 @@ export const loadingStyles = StyleSheet.create({
     backgroundColor: colors.background,
   },
 });
+
+export const formScrollStyles = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  contentBase: {
+    flexGrow: 1,
+    padding: 16,
+    gap: 12,
+  },
+});
+
+export function getFormScrollPaddingStyle(paddingBottom: number) {
+  return { paddingBottom };
+}
