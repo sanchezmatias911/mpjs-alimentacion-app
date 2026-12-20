@@ -1,46 +1,43 @@
+import { getTabsScreenOptions } from '@/styles';
 import { Tabs } from 'expo-router';
-import  ComidasIcon  from '../../assets/ComidasIcon.svg'
-import  TareasIcon  from '../../assets/TareasIcon.svg'
-import  UsuarioIcon  from '../../assets/UsuarioIcon.svg'
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ComerIcon from '../../assets/ComerIcon.svg';
+import ComidasIcon from '../../assets/ComidasIcon.svg';
+import UsuarioIcon from '../../assets/UsuarioIcon.svg';
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const screenOptions = getTabsScreenOptions(insets.bottom);
+
   return (
-    <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: '#2563eb',
-        tabBarInactiveTintColor: '#64748b',
-        headerStyle: { backgroundColor: '#ffffff' },
-        headerTitleStyle: { fontWeight: 'bold' },
-      }}
-    >
+    <Tabs screenOptions={screenOptions}>
       <Tabs.Screen
         name="index"
         options={{
           title: 'Inicio',
           tabBarIcon: ({ color, size }) => (
-            <UsuarioIcon width={size} height={size} />
+            <UsuarioIcon width={size} height={size} color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="tareas"
+        name="comer"
         options={{
-          title: 'Tareas',
+          title: 'Comer',
           tabBarIcon: ({ color, size }) => (
-            <TareasIcon width={size} height={size} />
+            <ComerIcon width={size} height={size} fill={color} />
           ),
         }}
       />
       <Tabs.Screen
         name="alimentacion"
         options={{
-          title: 'Alimentacion',
+          title: 'Alimentación',
           tabBarIcon: ({ color, size }) => (
-           <ComidasIcon width={size} height={size} />
+            <ComidasIcon width={size} height={size} color={color} />
           ),
         }}
       />
-      
     </Tabs>
   );
 }

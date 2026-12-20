@@ -1,0 +1,51 @@
+import { AlimentoItem, LoadingView } from '@/components';
+import { useAlimentacion } from '@/context/AlimentacionContext';
+import { alimentacionStyles } from '@/styles';
+import { AlimentoDB } from '@/types/databaseTypes/alimentacion.types';
+import { useRouter } from 'expo-router';
+import { Alert, FlatList, Text, TouchableOpacity, View } from 'react-native';
+
+export default function AlimentosScreen() {
+  const router = useRouter();
+  const { alimentos, eliminarAlimento, cargando } = useAlimentacion();
+
+  const irAEditar = (item: AlimentoDB) => {
+    router.push({ pathname: '/alimento-form', params: { id: item.id.toString() } });
+  };
+
+  const handleEliminar = async (id: number) => {
+    try {
+      await eliminarAlimento(id);
+    } catch {
+      Alert.alert('Error', 'No se pudo eliminar el alimento.');
+    }
+  };
+
+  if (cargando) return <LoadingView />;
+
+  return (
+    <FlatList
+      data={alimentos}
+      keyExtractor={(item) => item.id.toString()}
+      contentContainerStyle={alimentacionStyles.content}
+      ListHeaderComponent={
+        <TouchableOpacity
+          style={alimentacionStyles.primaryBtnHeader}
+          onPress={() => router.push('/alimento-form')}
+        >
+          <Text style={alimentacionStyles.primaryBtnText}>+ Agregar alimento</Text>
+        </TouchableOpacity>
+      }
+      ListEmptyComponent={
+        <View style={alimentacionStyles.card}>
+          <Text style={alimentacionStyles.emptyText}>
+            No hay alimentos cargados todavía. ¡Tocá &quot;Agregar alimento&quot; para empezar!
+          </Text>
+        </View>
+      }
+      renderItem={({ item }) => (
+        <AlimentoItem item={item} onEditar={irAEditar} onEliminar={handleEliminar} />
+      )}
+    />
+  );
+}
