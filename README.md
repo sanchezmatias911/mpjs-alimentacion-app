@@ -19,30 +19,13 @@ El objetivo es ofrecer un espacio práctico donde puedas:
 
 ## 🚀 Cómo probar la aplicación en desarrollo
 
-### Requisitos previos
-- **Node.js** 
-- **Expo Go** instalada en tu celular
+## 📲 Instalar la app en Android (APK)
 
-### Pasos para ejecutarla
-1. **Clona el repositorio** y entra a la carpeta del proyecto:
-   ```bash
-   git clone [https://github.com/sanchezmatias911/mpjs-gestor-app.git](https://github.com/sanchezmatias911/mpjs-gestor-app.git)
-   cd mpjs-gestor-app
-   ```
-   
+Si solo quieres probarla en tu teléfono sin clonar el proyecto ni usar Expo Go:
 
-2. **Instala las dependencias:**
-   ```bash
-   npm install
-   ```
+1. Descarga el APK desde tu celular Android:
+   - **[Descargar mpjsAlimentacion (APK)](https://expo.dev/artifacts/eas/9RbNv9D1zP-lnzz6HAkEYH9yhmQ8Zs7xIF5SjfuU2co.apk)**
+2. Abre el archivo descargado y acepta el permiso de **instalar aplicaciones desconocidas** si Android lo solicita.
+3. ¡Listo! La app funciona **100% offline** y las futuras mejoras de interfaz/lógica se descargarán automáticamente al abrirla con internet (vía EAS Update), sin borrar tus datos guardados.
 
-3. **Inicia el servidor de desarrollo:**
-   ```bash
-   npx expo start -c
-   ```
-
-4. **Ábrela en tu dispositivo o navegador:**
-   - **Android:** Abre **Expo Go** y escanea el código QR que aparece en la terminal.
-   - **Web:** Presiona `w` en la terminal o abre `http://localhost:8081`
-
-> 💡 **Importante:** Para probarla en el celular, tanto tu computadora como el teléfono deben estar conectados a la misma red Wi-Fi.
+> ⚠️ **Nota:** Al ser una aplicación en desarrollo distribuida fuera de Google Play Store, Android puede mostrar un aviso estándar de seguridad al instalarla.
