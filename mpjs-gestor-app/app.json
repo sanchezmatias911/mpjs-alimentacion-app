@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "mpjs-gestor-app",
+    "name": "mpjsAlimentacion",
     "slug": "mpjs-gestor-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,6 +8,8 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B1020",
     "android": {
+      "package": "com.matias.mpjsalimentacion",
+      "versionCode": 1,
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize"
     },
@@ -27,6 +29,23 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "ac138a0a-c5a2-4567-875d-af8043eb3273"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ac138a0a-c5a2-4567-875d-af8043eb3273"
+    },
+    "ios": {}
   }
 }
