@@ -16,13 +16,7 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Configurar Expo y EAS
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+          node-version: 22
 
       - name: Instalar dependencias
         working-directory: ./mpjs-gestor-app
@@ -30,4 +24,6 @@ jobs:
 
       - name: Enviar actualización a la app
         working-directory: ./mpjs-gestor-app
-        run: eas update --branch production --message "${{ github.event.head_commit.message }}" --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest update --branch production --message "${{ github.event.head_commit.message }}" --non-interactive
