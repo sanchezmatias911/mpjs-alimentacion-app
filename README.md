@@ -1,4 +1,4 @@
-# 📱 mpjs-gestor-app
+# 📱 mpjs-alimentacion-app
 
 Aplicación móvil de gestión y organización personal de alimentación, desarrollada con **React Native**, **Expo** y **TypeScript**.
 
